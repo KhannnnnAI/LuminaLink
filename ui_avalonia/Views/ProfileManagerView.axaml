@@ -118,8 +118,8 @@
           <ic:SymbolIcon Symbol="Folder" FontSize="22" Foreground="{DynamicResource CyanAccent}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
         </Border>
         <StackPanel VerticalAlignment="Center">
-          <TextBlock Text="{Binding Local[profile_list]}" FontSize="22" FontWeight="Bold" Foreground="{DynamicResource TextPrimary}"/>
-          <TextBlock Text="Lưu trữ, bảo mật và chuyển đổi nhanh các cấu hình mạng" FontSize="12" Foreground="{DynamicResource TextSecondary}"/>
+          <TextBlock Text="{Binding Local[profile_list]}" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource TextPrimary}" LetterSpacing="0.3"/>
+          <TextBlock Text="Lưu trữ, bảo mật và chuyển đổi nhanh các cấu hình mạng" FontSize="12" Foreground="{DynamicResource TextSecondary}" Margin="0,2,0,0"/>
         </StackPanel>
       </StackPanel>
       <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">

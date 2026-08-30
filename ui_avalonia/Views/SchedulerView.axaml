@@ -116,13 +116,13 @@
         <!-- HEADER TOP BAR -->
         <Border Grid.Row="0" Background="Transparent" BorderBrush="#232833" BorderThickness="0,0,0,1" Padding="28,16">
             <Grid ColumnDefinitions="*, Auto">
-                <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="16">
-                    <Border Width="42" Height="42" CornerRadius="12" Background="Transparent" BorderBrush="#232833" BorderThickness="1">
-                        <ic:SymbolIcon Symbol="Clock" Foreground="#00d2ff" FontSize="22"/>
+                <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="14">
+                    <Border Width="44" Height="44" CornerRadius="12" Background="{DynamicResource CardBackground}" BorderBrush="{DynamicResource CardBorder}" BorderThickness="1">
+                        <ic:SymbolIcon Symbol="Clock" Foreground="{DynamicResource CyanAccent}" FontSize="22" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                     </Border>
                     <StackPanel VerticalAlignment="Center">
-                        <TextBlock Text="Lên Lịch &amp; Kích Hoạt Tự Động" FontSize="18" FontWeight="Bold" Foreground="White" LetterSpacing="0.5"/>
-                        <TextBlock Text="Tự động hóa chuyển đổi Profile theo thời gian, xoay vòng &amp; sự kiện mạng" FontSize="12" Foreground="#8b949e" Margin="0,2,0,0"/>
+                        <TextBlock Text="Lên Lịch &amp; Kích Hoạt Tự Động" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource TextPrimary}" LetterSpacing="0.3"/>
+                        <TextBlock Text="Tự động hóa chuyển đổi Profile theo thời gian, xoay vòng &amp; sự kiện mạng" FontSize="12" Foreground="{DynamicResource TextSecondary}" Margin="0,2,0,0"/>
                     </StackPanel>
                 </StackPanel>
 

@@ -90,12 +90,14 @@
       <!-- HEADER -->
       <Grid Grid.Row="0" ColumnDefinitions="*, Auto" Margin="6,0,6,12">
         <!-- Title and Subtitle -->
-        <StackPanel Grid.Column="0" Spacing="4" VerticalAlignment="Center">
-          <StackPanel Orientation="Horizontal" Spacing="10">
-            <ic:SymbolIcon Symbol="Home" FontSize="26" Foreground="{DynamicResource TextPrimary}" VerticalAlignment="Center"/>
-            <TextBlock Text="{Binding Local[db_title]}" FontSize="22" FontWeight="Heavy" Foreground="{DynamicResource TextPrimary}" VerticalAlignment="Center" LetterSpacing="1"/>
+        <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="14" VerticalAlignment="Center">
+          <Border Width="44" Height="44" CornerRadius="12" Background="{DynamicResource CardBackground}" BorderBrush="{DynamicResource CardBorder}" BorderThickness="1">
+            <ic:SymbolIcon Symbol="Home" FontSize="22" Foreground="{DynamicResource CyanAccent}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+          </Border>
+          <StackPanel VerticalAlignment="Center">
+            <TextBlock Text="{Binding Local[db_title]}" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource TextPrimary}" LetterSpacing="0.3"/>
+            <TextBlock Text="{Binding Local[db_subtitle]}" FontSize="12" Foreground="{DynamicResource TextGray}" Margin="0,2,0,0"/>
           </StackPanel>
-          <TextBlock Text="{Binding Local[db_subtitle]}" FontSize="13" Foreground="{DynamicResource TextGray}"/>
         </StackPanel>
         
         <!-- Interface Selector and Clock -->

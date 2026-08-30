@@ -52,12 +52,14 @@
   <Grid RowDefinitions="Auto, *" ClipToBounds="True">
     
     <!-- Header -->
-    <StackPanel Grid.Row="0" Spacing="6" Margin="24,20,24,6">
-      <StackPanel Orientation="Horizontal" Spacing="10">
-        <ic:SymbolIcon Symbol="Server" FontSize="26" Foreground="{DynamicResource TextPrimary}" VerticalAlignment="Center"/>
-        <TextBlock Text="{Binding Local[router_ssh_title]}" FontSize="22" FontWeight="Heavy" Foreground="{DynamicResource TextPrimary}" VerticalAlignment="Center" LetterSpacing="1"/>
+    <StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="14" Margin="24,20,24,16">
+      <Border Width="44" Height="44" CornerRadius="12" Background="{DynamicResource CardBackground}" BorderBrush="{DynamicResource CardBorder}" BorderThickness="1">
+        <ic:SymbolIcon Symbol="Server" FontSize="22" Foreground="{DynamicResource CyanAccent}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+      </Border>
+      <StackPanel VerticalAlignment="Center">
+        <TextBlock Text="{Binding Local[router_ssh_title]}" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource TextPrimary}" LetterSpacing="0.3"/>
+        <TextBlock Text="{Binding Local[router_ssh_subtitle]}" FontSize="12" Foreground="{DynamicResource SemiColorText2}" Margin="0,2,0,0"/>
       </StackPanel>
-      <TextBlock Text="{Binding Local[router_ssh_subtitle]}" FontSize="13" Foreground="{DynamicResource SemiColorText2}"/>
     </StackPanel>
 
     <!-- Core Content layout -->
