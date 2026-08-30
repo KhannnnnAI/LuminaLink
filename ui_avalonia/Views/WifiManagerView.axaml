@@ -5,8 +5,7 @@
              xmlns:vm="using:ui_avalonia.ViewModels"
              x:Class="ui_avalonia.Views.WifiManagerView"
              x:DataType="vm:WifiManagerViewModel"
-             Background="Transparent"
-             FontFamily="avares://ui_avalonia/Assets/Inter#Inter">
+             Background="Transparent">
 
     <UserControl.Resources>
         <ResourceDictionary>
@@ -72,13 +71,13 @@
         <Grid Margin="32" RowDefinitions="Auto, Auto, *" RowSpacing="24">
             
             <!-- HEADER -->
-            <StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="14">
-                <Border Width="44" Height="44" CornerRadius="12" Background="{DynamicResource CardBackground}" BorderBrush="{DynamicResource CardBorder}" BorderThickness="1">
-                    <ic:SymbolIcon Symbol="Router" Foreground="{DynamicResource CyanAccent}" FontSize="22" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            <StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="16">
+                <Border Width="48" Height="48" CornerRadius="12" Background="{DynamicResource CardBorder}" Padding="10">
+                    <ic:SymbolIcon Symbol="Router" Foreground="{DynamicResource TextPrimary}" FontSize="26" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                 </Border>
                 <StackPanel VerticalAlignment="Center">
-                    <TextBlock Text="Quản Lý Wi-Fi (Web Gateway)" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource TextPrimary}" LetterSpacing="0.3"/>
-                    <TextBlock Text="Trình duyệt an toàn để quản lý trang cấu hình Web Admin của thiết bị mạng." Foreground="{DynamicResource TextSecondary}" FontSize="12" Margin="0,2,0,0"/>
+                    <TextBlock Text="Quản Lý Wi-Fi (Web Gateway)" FontSize="26" FontWeight="Bold" Foreground="{DynamicResource TextPrimary}" LetterSpacing="-0.5"/>
+                    <TextBlock Text="Trình duyệt an toàn để quản lý trang cấu hình Web Admin của thiết bị mạng." Foreground="{DynamicResource TextSecondary}" FontSize="14" Margin="0,4,0,0"/>
                 </StackPanel>
             </StackPanel>
  

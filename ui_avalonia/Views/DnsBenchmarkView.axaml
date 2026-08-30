@@ -9,8 +9,7 @@
              mc:Ignorable="d" d:DesignWidth="1000" d:DesignHeight="720"
              x:Class="ui_avalonia.Views.DnsBenchmarkView"
              x:DataType="vm:DnsBenchmarkViewModel"
-             Background="Transparent"
-             FontFamily="avares://ui_avalonia/Assets/Inter#Inter">
+             Background="Transparent">
 
     <UserControl.Styles>
         <!-- Cyber Panel Card -->
@@ -91,13 +90,13 @@
         <!-- HEADER TOP -->
         <Border Grid.Row="0" Background="Transparent" BorderBrush="{DynamicResource SidebarBorderBrush}" BorderThickness="0,0,0,1" Padding="28,20">
             <Grid ColumnDefinitions="*, Auto">
-                <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="14">
-                    <Border Width="44" Height="44" CornerRadius="12" Background="{DynamicResource CardBackground}" BorderBrush="{DynamicResource CardBorder}" BorderThickness="1">
-                        <ic:SymbolIcon Symbol="ArrowTrending" Foreground="{DynamicResource CyanAccent}" FontSize="22" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="16">
+                    <Border Width="48" Height="48" CornerRadius="12" Background="{DynamicResource CardBorder}" Padding="10">
+                        <ic:SymbolIcon Symbol="ArrowTrending" Foreground="{DynamicResource TextPrimary}" FontSize="26" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                     </Border>
                     <StackPanel VerticalAlignment="Center">
-                        <TextBlock Text="Đo Tốc Độ DNS" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource TextPrimary}" LetterSpacing="0.3"/>
-                        <TextBlock Text="Phân tích tần số sóng &amp; luồng hạt tín hiệu mạng theo thời gian thực" FontSize="12" Foreground="{DynamicResource TextSecondary}" Margin="0,2,0,0"/>
+                        <TextBlock Text="Đo Tốc Độ DNS" FontSize="26" FontWeight="Bold" Foreground="{DynamicResource TextPrimary}" LetterSpacing="-0.5"/>
+                        <TextBlock Text="Phân tích tần số sóng &amp; luồng hạt tín hiệu mạng theo thời gian thực" FontSize="14" Foreground="{DynamicResource TextSecondary}" Margin="0,4,0,0"/>
                     </StackPanel>
                 </StackPanel>
 
