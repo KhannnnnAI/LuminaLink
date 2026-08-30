@@ -4,12 +4,25 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:vm="using:ui_avalonia.ViewModels"
              xmlns:ic="using:FluentIcons.Avalonia"
+             xmlns:ctrl="using:ui_avalonia.Controls"
              mc:Ignorable="d" d:DesignWidth="980" d:DesignHeight="680"
              x:Class="ui_avalonia.Views.DashboardView"
-             x:DataType="vm:DashboardViewModel">
+             x:DataType="vm:DashboardViewModel"
+             Background="Transparent">
 
   <UserControl.Resources>
     <ResourceDictionary>
+      <!-- Download Gradient Fill -->
+      <LinearGradientBrush x:Key="DownloadAreaBrush" StartPoint="0%,0%" EndPoint="0%,100%">
+        <GradientStop Offset="0.0" Color="#5000D2FF" />
+        <GradientStop Offset="1.0" Color="#0000D2FF" />
+      </LinearGradientBrush>
+      <!-- Upload Gradient Fill -->
+      <LinearGradientBrush x:Key="UploadAreaBrush" StartPoint="0%,0%" EndPoint="0%,100%">
+        <GradientStop Offset="0.0" Color="#50B82DE2" />
+        <GradientStop Offset="1.0" Color="#00B82DE2" />
+      </LinearGradientBrush>
+      
       <ResourceDictionary.ThemeDictionaries>
         <ResourceDictionary x:Key="Light">
           <SolidColorBrush x:Key="BgColor" Color="#F4F5F7"/>
@@ -23,19 +36,27 @@
           <SolidColorBrush x:Key="DhcpBadgeBorderText" Color="#137333"/>
           <SolidColorBrush x:Key="StaticBadgeBg" Color="#FCE8E6"/>
           <SolidColorBrush x:Key="StaticBadgeBorderText" Color="#C5221F"/>
+          <SolidColorBrush x:Key="ChartCardBg" Color="#CCF9FAFB"/>
+          <SolidColorBrush x:Key="ChartCardBorder" Color="#1D2129"/>
+          <SolidColorBrush x:Key="ChartGridLine" Color="#15000000"/>
+          <SolidColorBrush x:Key="ChartText" Color="#4E5969"/>
         </ResourceDictionary>
         <ResourceDictionary x:Key="Dark">
-          <SolidColorBrush x:Key="BgColor" Color="#14151A"/>
-          <SolidColorBrush x:Key="CardBgColor" Color="#1E1F28"/>
+          <SolidColorBrush x:Key="BgColor" Color="#05060A"/>
+          <SolidColorBrush x:Key="CardBgColor" Color="#0D0E15"/>
           <SolidColorBrush x:Key="CyanAccent" Color="#00E5FF"/>
           <SolidColorBrush x:Key="PinkAccent" Color="#FF007F"/>
           <SolidColorBrush x:Key="GreenAccent" Color="#00FF87"/>
-          <SolidColorBrush x:Key="BorderColor" Color="#2A2B36"/>
+          <SolidColorBrush x:Key="BorderColor" Color="#1E222D"/>
           <SolidColorBrush x:Key="TextGray" Color="#8B8C9A"/>
           <SolidColorBrush x:Key="DhcpBadgeBg" Color="#1D2D26"/>
           <SolidColorBrush x:Key="DhcpBadgeBorderText" Color="#00FF87"/>
           <SolidColorBrush x:Key="StaticBadgeBg" Color="#2D1F1D"/>
           <SolidColorBrush x:Key="StaticBadgeBorderText" Color="#FF5252"/>
+          <SolidColorBrush x:Key="ChartCardBg" Color="#080A0F"/>
+          <SolidColorBrush x:Key="ChartCardBorder" Color="#1E222D"/>
+          <SolidColorBrush x:Key="ChartGridLine" Color="#0DFFFFFF"/>
+          <SolidColorBrush x:Key="ChartText" Color="#64748B"/>
         </ResourceDictionary>
       </ResourceDictionary.ThemeDictionaries>
     </ResourceDictionary>
@@ -43,12 +64,13 @@
 
   <UserControl.Styles>
     <Style Selector="Border.Card">
-      <Setter Property="Background" Value="{DynamicResource SemiColorBackground2}"/>
-      <Setter Property="CornerRadius" Value="12"/>
+      <Setter Property="Background" Value="{DynamicResource CardBackground}"/>
+      <Setter Property="CornerRadius" Value="16"/>
       <Setter Property="Padding" Value="18"/>
       <Setter Property="Margin" Value="6"/>
-      <Setter Property="BorderBrush" Value="{DynamicResource SemiColorBorder}"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource CardBorder}"/>
       <Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="ClipToBounds" Value="True"/>
     </Style>
     <Style Selector="Border.DeviceCard">
       <Setter Property="Background" Value="{DynamicResource SemiColorBackground2}"/>
@@ -70,22 +92,27 @@
         <!-- Title and Subtitle -->
         <StackPanel Grid.Column="0" Spacing="4" VerticalAlignment="Center">
           <StackPanel Orientation="Horizontal" Spacing="10">
-            <ic:SymbolIcon Symbol="Home" FontSize="26" Foreground="{DynamicResource CyanAccent}" VerticalAlignment="Center"/>
-            <TextBlock Text="DASHBOARD OVERVIEW" FontSize="22" FontWeight="Heavy" Foreground="{DynamicResource SemiColorText0}" VerticalAlignment="Center" LetterSpacing="1"/>
+            <ic:SymbolIcon Symbol="Home" FontSize="26" Foreground="{DynamicResource TextPrimary}" VerticalAlignment="Center"/>
+            <TextBlock Text="{Binding Local[db_title]}" FontSize="22" FontWeight="Heavy" Foreground="{DynamicResource TextPrimary}" VerticalAlignment="Center" LetterSpacing="1"/>
           </StackPanel>
-          <TextBlock Text="Real-time network monitoring and diagnostics" FontSize="13" Foreground="{DynamicResource TextGray}"/>
+          <TextBlock Text="{Binding Local[db_subtitle]}" FontSize="13" Foreground="{DynamicResource TextGray}"/>
         </StackPanel>
         
         <!-- Interface Selector and Clock -->
         <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="16" VerticalAlignment="Center">
           <!-- Card Selector -->
           <StackPanel Spacing="4" VerticalAlignment="Center">
-            <TextBlock Text="Card Mạng:" FontSize="10" FontWeight="SemiBold" Foreground="{DynamicResource TextGray}"/>
+            <TextBlock Text="{Binding Local[card_network]}" FontSize="10" FontWeight="SemiBold" Foreground="{DynamicResource TextGray}"/>
             <StackPanel Orientation="Horizontal" Spacing="8">
               <ComboBox ItemsSource="{Binding NetworkCards}" SelectedItem="{Binding SelectedCard}" Width="240" Height="34" VerticalAlignment="Center">
                 <ComboBox.ItemTemplate>
                   <DataTemplate>
-                    <TextBlock Text="{Binding DisplayName}" VerticalAlignment="Center"/>
+                    <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                      <ic:SymbolIcon Symbol="{Binding CardIcon}" FontSize="14" VerticalAlignment="Center"/>
+                      <Ellipse Width="8" Height="8" Fill="{Binding StatusColor}" VerticalAlignment="Center"/>
+                      <TextBlock Text="{Binding Name}" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                      <TextBlock Text="{Binding IpAddress, StringFormat='({0})'}" Foreground="{DynamicResource TextPrimary}" VerticalAlignment="Center"/>
+                    </StackPanel>
                   </DataTemplate>
                 </ComboBox.ItemTemplate>
               </ComboBox>
@@ -103,6 +130,16 @@
             <TextBlock Text="{Binding CurrentDate}" FontSize="11" Foreground="{DynamicResource TextGray}" HorizontalAlignment="Right"/>
             <TextBlock Text="{Binding CurrentTime}" FontSize="18" FontWeight="Bold" Foreground="{DynamicResource SemiColorText0}" HorizontalAlignment="Right"/>
           </StackPanel>
+
+          <!-- Language Dropdown -->
+          <Border Width="1" Height="40" Background="{DynamicResource BorderColor}" VerticalAlignment="Center" Margin="8,0"/>
+          <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+             <ic:SymbolIcon Symbol="Earth" FontSize="18" Foreground="{DynamicResource SemiColorPrimary}" VerticalAlignment="Center"/>
+             <ComboBox SelectedIndex="{Binding SelectedLanguageIndex}" Width="120" Height="32" VerticalAlignment="Center">
+               <ComboBoxItem Content="Tiếng Việt" FontSize="13"/>
+               <ComboBoxItem Content="English" FontSize="13"/>
+             </ComboBox>
+          </StackPanel>
         </StackPanel>
       </Grid>
 
@@ -114,23 +151,27 @@
           <Grid RowDefinitions="Auto, *, Auto">
             <StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="8">
               <ic:SymbolIcon Symbol="Globe" FontSize="18" Foreground="{DynamicResource GreenAccent}" VerticalAlignment="Center"/>
-              <TextBlock Text="Trạng Thái Kết Nối" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextGray}" VerticalAlignment="Center"/>
+              <TextBlock Text="{Binding Local[conn_status]}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextGray}" VerticalAlignment="Center"/>
             </StackPanel>
             
             <StackPanel Grid.Row="1" VerticalAlignment="Center" Margin="0,12">
-              <TextBlock Text="Trực Tuyến" FontSize="26" FontWeight="Heavy" Foreground="{DynamicResource GreenAccent}"/>
+              <Panel>
+                <TextBlock Text="{Binding LocalizedStatusText}" FontSize="26" FontWeight="Heavy" Foreground="{DynamicResource GreenAccent}" IsVisible="{Binding SelectedCard.IsOnline}"/>
+                <TextBlock Text="{Binding LocalizedStatusText}" FontSize="26" FontWeight="Heavy" Foreground="#FFCC00" IsVisible="{Binding SelectedCard.IsLocalOnly}"/>
+                <TextBlock Text="{Binding LocalizedStatusText}" FontSize="26" FontWeight="Heavy" Foreground="#FF3B30" IsVisible="{Binding SelectedCard.IsDisconnected}"/>
+              </Panel>
               <StackPanel Spacing="4" Margin="0,8,0,0">
                 <Grid ColumnDefinitions="*, Auto">
-                  <TextBlock Grid.Column="0" Text="Gateway Ping:" FontSize="11" Foreground="{DynamicResource TextGray}"/>
-                  <TextBlock Grid.Column="1" Text="{Binding GatewayPing}" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource SemiColorText0}"/>
+                  <TextBlock Grid.Column="0" Text="{Binding Local[gateway_ping]}" FontSize="11" Foreground="{DynamicResource TextGray}"/>
+                  <TextBlock Grid.Column="1" Text="{Binding GatewayPingText}" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource SemiColorText0}"/>
                 </Grid>
                 <Grid ColumnDefinitions="*, Auto">
-                  <TextBlock Grid.Column="0" Text="Internet Ping:" FontSize="11" Foreground="{DynamicResource TextGray}"/>
-                  <TextBlock Grid.Column="1" Text="{Binding InternetPing}" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource SemiColorText0}"/>
+                  <TextBlock Grid.Column="0" Text="{Binding Local[internet_ping]}" FontSize="11" Foreground="{DynamicResource TextGray}"/>
+                  <TextBlock Grid.Column="1" Text="{Binding InternetPingText}" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource SemiColorText0}"/>
                 </Grid>
                 <Grid ColumnDefinitions="*, Auto">
-                  <TextBlock Grid.Column="0" Text="Phân giải DNS:" FontSize="11" Foreground="{DynamicResource TextGray}"/>
-                  <TextBlock Grid.Column="1" Text="{Binding DnsResolution}" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource SemiColorText0}"/>
+                  <TextBlock Grid.Column="0" Text="{Binding Local[dns_resolution]}" FontSize="11" Foreground="{DynamicResource TextGray}"/>
+                  <TextBlock Grid.Column="1" Text="{Binding DnsResolutionText}" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource SemiColorText0}"/>
                 </Grid>
               </StackPanel>
             </StackPanel>
@@ -138,7 +179,7 @@
             <Button Grid.Row="2" Command="{Binding CheckConnectionCommand}" IsEnabled="{Binding !IsBusy}" Theme="{StaticResource ButtonPrimary}" HorizontalAlignment="Stretch" Height="32">
               <StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Center">
                 <ic:SymbolIcon Symbol="Play" FontSize="14" VerticalAlignment="Center"/>
-                <TextBlock Text="Kiểm Tra Kết Nối" FontSize="11" FontWeight="Bold" VerticalAlignment="Center"/>
+                <TextBlock Text="{Binding Local[check_connection]}" FontSize="11" FontWeight="Bold" VerticalAlignment="Center"/>
               </StackPanel>
             </Button>
           </Grid>
@@ -149,28 +190,28 @@
           <Grid RowDefinitions="Auto, *, Auto">
             <StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="8">
               <ic:SymbolIcon Symbol="Wrench" FontSize="18" Foreground="{DynamicResource CyanAccent}" VerticalAlignment="Center"/>
-              <TextBlock Text="Cấu Hình Địa Chỉ IP" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextGray}" VerticalAlignment="Center"/>
+              <TextBlock Text="{Binding Local[ip_config]}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextGray}" VerticalAlignment="Center"/>
             </StackPanel>
             
             <StackPanel Grid.Row="1" VerticalAlignment="Center" Margin="0,12">
               <TextBlock Text="{Binding SelectedCard.IpAddress}" FontSize="22" FontWeight="Heavy" Foreground="{DynamicResource SemiColorText0}" TextTrimming="CharacterEllipsis"/>
               <StackPanel Spacing="4" Margin="0,8,0,0">
                 <Grid ColumnDefinitions="*, Auto">
-                  <TextBlock Grid.Column="0" Text="Subnet Mask:" FontSize="11" Foreground="{DynamicResource TextGray}"/>
+                  <TextBlock Grid.Column="0" Text="{Binding Local[subnet_mask]}" FontSize="11" Foreground="{DynamicResource TextGray}"/>
                   <TextBlock Grid.Column="1" Text="{Binding SelectedCard.SubnetMask}" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource SemiColorText0}"/>
                 </Grid>
                 <Grid ColumnDefinitions="*, Auto">
-                  <TextBlock Grid.Column="0" Text="Gateway IP:" FontSize="11" Foreground="{DynamicResource TextGray}"/>
+                  <TextBlock Grid.Column="0" Text="{Binding Local[gateway]}" FontSize="11" Foreground="{DynamicResource TextGray}"/>
                   <TextBlock Grid.Column="1" Text="{Binding SelectedCard.Gateway}" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource SemiColorText0}"/>
                 </Grid>
                 <Grid ColumnDefinitions="*, Auto">
-                  <TextBlock Grid.Column="0" Text="Chế độ DHCP:" FontSize="11" Foreground="{DynamicResource TextGray}"/>
+                  <TextBlock Grid.Column="0" Text="{Binding Local[dhcp_mode]}" FontSize="11" Foreground="{DynamicResource TextGray}"/>
                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
                     <Border CornerRadius="4" Padding="6,2" Background="{DynamicResource DhcpBadgeBg}" BorderBrush="{DynamicResource DhcpBadgeBorderText}" BorderThickness="1" IsVisible="{Binding SelectedCard.IsDhcp}">
-                      <TextBlock Text="DHCP (Tự Động)" FontSize="9" FontWeight="Bold" Foreground="{DynamicResource DhcpBadgeBorderText}"/>
+                      <TextBlock Text="{Binding Local[dhcp_auto]}" FontSize="9" FontWeight="Bold" Foreground="{DynamicResource DhcpBadgeBorderText}"/>
                     </Border>
                     <Border CornerRadius="4" Padding="6,2" Background="{DynamicResource StaticBadgeBg}" BorderBrush="{DynamicResource StaticBadgeBorderText}" BorderThickness="1" IsVisible="{Binding !SelectedCard.IsDhcp}">
-                      <TextBlock Text="IP Tĩnh (Manual)" FontSize="9" FontWeight="Bold" Foreground="{DynamicResource StaticBadgeBorderText}"/>
+                      <TextBlock Text="{Binding Local[static_manual]}" FontSize="9" FontWeight="Bold" Foreground="{DynamicResource StaticBadgeBorderText}"/>
                     </Border>
                   </StackPanel>
                 </Grid>
@@ -180,7 +221,7 @@
             <Button Grid.Row="2" Command="{Binding ApplyDhcpCommand}" IsEnabled="{Binding !IsBusy}" Theme="{StaticResource ButtonOutline}" Classes="Warning" HorizontalAlignment="Stretch" Height="32">
               <StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Center">
                 <ic:SymbolIcon Symbol="ArrowClockwise" FontSize="14" VerticalAlignment="Center"/>
-                <TextBlock Text="Khôi Phục DHCP" FontSize="11" FontWeight="Bold" VerticalAlignment="Center"/>
+                <TextBlock Text="{Binding Local[restore_dhcp_btn]}" FontSize="11" FontWeight="Bold" VerticalAlignment="Center"/>
               </StackPanel>
             </Button>
           </Grid>
@@ -191,19 +232,19 @@
           <Grid RowDefinitions="Auto, *">
             <StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="8">
               <ic:SymbolIcon Symbol="Folder" FontSize="18" Foreground="{DynamicResource PinkAccent}" VerticalAlignment="Center"/>
-              <TextBlock Text="Dữ Liệu Phiên Làm Việc" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextGray}" VerticalAlignment="Center"/>
+              <TextBlock Text="{Binding Local[session_data]}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextGray}" VerticalAlignment="Center"/>
             </StackPanel>
             
             <Grid Grid.Row="1" ColumnDefinitions="*, *" VerticalAlignment="Center" Margin="0,10,0,0">
               <!-- Download Stats -->
               <StackPanel Grid.Column="0" Spacing="4">
-                <TextBlock Text="Tải Xuống (Down):" FontSize="11" Foreground="{DynamicResource TextGray}"/>
+                <TextBlock Text="{Binding Local[download_speed]}" FontSize="11" Foreground="{DynamicResource TextGray}"/>
                 <TextBlock Text="{Binding SessionBytesReceivedText}" FontSize="20" FontWeight="Heavy" Foreground="{DynamicResource CyanAccent}"/>
               </StackPanel>
               
               <!-- Upload Stats -->
               <StackPanel Grid.Column="1" Spacing="4" Margin="12,0,0,0">
-                <TextBlock Text="Tải Lên (Up):" FontSize="11" Foreground="{DynamicResource TextGray}"/>
+                <TextBlock Text="{Binding Local[upload_speed]}" FontSize="11" Foreground="{DynamicResource TextGray}"/>
                 <TextBlock Text="{Binding SessionBytesSentText}" FontSize="20" FontWeight="Heavy" Foreground="{DynamicResource PinkAccent}"/>
               </StackPanel>
             </Grid>
@@ -215,60 +256,78 @@
       <Grid Grid.Row="2" ColumnDefinitions="2*, 1*" Margin="0,8">
         
         <!-- Network Traffic Line Chart -->
-        <Border Grid.Column="0" Classes="Card" Margin="6">
-          <Grid RowDefinitions="Auto, *">
-            <Grid Grid.Row="0" ColumnDefinitions="*, Auto" Margin="0,0,0,12">
-              <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="8">
-                <ic:SymbolIcon Symbol="Pulse" FontSize="18" Foreground="{DynamicResource CyanAccent}" VerticalAlignment="Center"/>
-                <TextBlock Text="Lưu Lượng Mạng Thời Gian Thực" FontSize="14" FontWeight="Bold" Foreground="{DynamicResource SemiColorText0}" VerticalAlignment="Center"/>
-              </StackPanel>
-              
-              <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="16" VerticalAlignment="Center">
-                <StackPanel Orientation="Horizontal" Spacing="6">
-                  <Ellipse Width="8" Height="8" Fill="{DynamicResource CyanAccent}" VerticalAlignment="Center"/>
-                  <TextBlock Text="Tải Xuống (Down):" FontSize="11" Foreground="{DynamicResource TextGray}" VerticalAlignment="Center"/>
-                  <TextBlock Text="{Binding DownloadSpeedText}" FontSize="13" FontWeight="Bold" Foreground="{DynamicResource CyanAccent}" VerticalAlignment="Center"/>
+        <Grid Grid.Column="0" Margin="6">
+          <!-- Glassmorphism Card -->
+          <Border Background="{DynamicResource CardBackground}" BorderBrush="{DynamicResource CardBorder}" BorderThickness="1" CornerRadius="16" ClipToBounds="True">
+            <!-- Content Container -->
+            <Grid RowDefinitions="Auto, *" Margin="24">
+              <!-- Header -->
+              <Grid Grid.Row="0" Margin="0,0,0,24">
+                <!-- Title & Subtitle -->
+                <StackPanel Spacing="4" VerticalAlignment="Center">
+                  <StackPanel Orientation="Horizontal" Spacing="8">
+                    <ic:SymbolIcon Symbol="Pulse" FontSize="18" Foreground="{DynamicResource CyanAccent}" VerticalAlignment="Center"/>
+                    <TextBlock Text="{Binding Local[router_traffic_chart]}" FontSize="14" FontWeight="Bold" Foreground="{DynamicResource SemiColorText0}" VerticalAlignment="Center"/>
+                  </StackPanel>
+                  <StackPanel Orientation="Horizontal" Margin="0,2,0,0">
+                    <TextBlock Text="{Binding Local[router_network_interface]}" Foreground="{DynamicResource SemiColorText2}" FontSize="11"/>
+                    <TextBlock Text="{Binding SelectedCard.DisplayName}" Foreground="{DynamicResource CyanAccent}" FontWeight="SemiBold" FontSize="11"/>
+                  </StackPanel>
                 </StackPanel>
-                <StackPanel Orientation="Horizontal" Spacing="6">
-                  <Ellipse Width="8" Height="8" Fill="{DynamicResource PinkAccent}" VerticalAlignment="Center"/>
-                  <TextBlock Text="Tải Lên (Up):" FontSize="11" Foreground="{DynamicResource TextGray}" VerticalAlignment="Center"/>
-                  <TextBlock Text="{Binding UploadSpeedText}" FontSize="13" FontWeight="Bold" Foreground="{DynamicResource PinkAccent}" VerticalAlignment="Center"/>
-                </StackPanel>
-              </StackPanel>
+              </Grid>
+
+              <!-- Chart Content Grid (Parallel Ticks & Chart) -->
+              <Grid Grid.Row="1" ColumnDefinitions="60, *" Margin="0,6">
+                <!-- Left: Y-Axis Labels -->
+                <Canvas Grid.Column="0" Height="200" Width="60" Background="Transparent">
+                  <TextBlock Canvas.Left="0" Width="52" TextAlignment="Right" Canvas.Top="-6" Text="10 Gbps" FontSize="9" Foreground="{DynamicResource ChartText}" FontWeight="Medium"/>
+                  <TextBlock Canvas.Left="0" Width="52" TextAlignment="Right" Canvas.Top="14" Text="5 Gbps" FontSize="9" Foreground="{DynamicResource ChartText}" FontWeight="Medium"/>
+                  <TextBlock Canvas.Left="0" Width="52" TextAlignment="Right" Canvas.Top="34" Text="2.5 Gbps" FontSize="9" Foreground="{DynamicResource ChartText}" FontWeight="Medium"/>
+                  <TextBlock Canvas.Left="0" Width="52" TextAlignment="Right" Canvas.Top="61" Text="1 Gbps" FontSize="9" Foreground="{DynamicResource ChartText}" FontWeight="Medium"/>
+                  <TextBlock Canvas.Left="0" Width="52" TextAlignment="Right" Canvas.Top="81" Text="500 Mbps" FontSize="9" Foreground="{DynamicResource ChartText}" FontWeight="Medium"/>
+                  <TextBlock Canvas.Left="0" Width="52" TextAlignment="Right" Canvas.Top="96" Text="300 Mbps" FontSize="9" Foreground="{DynamicResource ChartText}" FontWeight="Medium"/>
+                  <TextBlock Canvas.Left="0" Width="52" TextAlignment="Right" Canvas.Top="127" Text="100 Mbps" FontSize="9" Foreground="{DynamicResource ChartText}" FontWeight="Medium"/>
+                </Canvas>
+
+                <!-- Right: Chart Container -->
+                <Grid Grid.Column="1" Height="200" MinWidth="440" Background="Transparent" ClipToBounds="True">
+                  <Panel>
+                    <!-- Grid Lines (Logarithmic Scale ticks: 10, 100, 300, 500, 1000, 2500, 5000, 10000) -->
+                    <Border Height="1" Background="{DynamicResource ChartGridLine}" VerticalAlignment="Top" Margin="0,0,0,0"/>
+                    <Border Height="1" Background="{DynamicResource ChartGridLine}" VerticalAlignment="Top" Margin="0,20,0,0"/>
+                    <Border Height="1" Background="{DynamicResource ChartGridLine}" VerticalAlignment="Top" Margin="0,40,0,0"/>
+                    <Border Height="1" Background="{DynamicResource ChartGridLine}" VerticalAlignment="Top" Margin="0,67,0,0"/>
+                    <Border Height="1" Background="{DynamicResource ChartGridLine}" VerticalAlignment="Top" Margin="0,87,0,0"/>
+                    <Border Height="1" Background="{DynamicResource ChartGridLine}" VerticalAlignment="Top" Margin="0,102,0,0"/>
+                    <Border Height="1" Background="{DynamicResource ChartGridLine}" VerticalAlignment="Top" Margin="0,133,0,0"/>
+                    <Border Height="1" Background="{DynamicResource ChartGridLine}" VerticalAlignment="Top" Margin="0,199,0,0"/>
+                  </Panel>
+
+                  <!-- Realtime Charts -->
+                  <ctrl:RealtimeGraphControl 
+                      HorizontalAlignment="Stretch"
+                      TargetSpeed="{Binding DownloadSpeed}" 
+                      LineBrush="{DynamicResource CyanAccent}" 
+                      AreaBrush="{StaticResource DownloadAreaBrush}" />
+                      
+                  <ctrl:RealtimeGraphControl 
+                      HorizontalAlignment="Stretch"
+                      TargetSpeed="{Binding UploadSpeed}" 
+                      LineBrush="{DynamicResource PinkAccent}" 
+                      AreaBrush="{StaticResource UploadAreaBrush}" 
+                      Opacity="0.85" />
+                </Grid>
+              </Grid>
             </Grid>
-
-            <Canvas Grid.Row="1" Height="200" MinWidth="500" Background="{DynamicResource SemiColorBackground0}" ClipToBounds="True" Margin="0,10,0,0">
-              <!-- Grid Lines -->
-              <Line StartPoint="0,0" EndPoint="900,0" Stroke="{DynamicResource SemiColorBorder}" StrokeThickness="1" StrokeDashArray="4,4"/>
-              <Line StartPoint="0,40" EndPoint="900,40" Stroke="{DynamicResource SemiColorBorder}" StrokeThickness="1" StrokeDashArray="4,4"/>
-              <Line StartPoint="0,80" EndPoint="900,80" Stroke="{DynamicResource SemiColorBorder}" StrokeThickness="1" StrokeDashArray="4,4"/>
-              <Line StartPoint="0,120" EndPoint="900,120" Stroke="{DynamicResource SemiColorBorder}" StrokeThickness="1" StrokeDashArray="4,4"/>
-              <Line StartPoint="0,140" EndPoint="900,140" Stroke="{DynamicResource SemiColorBorder}" StrokeThickness="1" StrokeDashArray="4,4"/>
-              <Line StartPoint="0,160" EndPoint="900,160" Stroke="{DynamicResource SemiColorBorder}" StrokeThickness="1" StrokeDashArray="4,4"/>
-              <Line StartPoint="0,180" EndPoint="900,180" Stroke="{DynamicResource SemiColorBorder}" StrokeThickness="1" StrokeDashArray="4,4"/>
-              
-              <!-- Y-Axis labels -->
-              <TextBlock Canvas.Left="8" Canvas.Top="4" Text="10 Gbps" FontSize="9" Foreground="{DynamicResource SemiColorText2}"/>
-              <TextBlock Canvas.Left="8" Canvas.Top="34" Text="5 Gbps" FontSize="9" Foreground="{DynamicResource SemiColorText2}"/>
-              <TextBlock Canvas.Left="8" Canvas.Top="74" Text="2.5 Gbps" FontSize="9" Foreground="{DynamicResource SemiColorText2}"/>
-              <TextBlock Canvas.Left="8" Canvas.Top="114" Text="1 Gbps" FontSize="9" Foreground="{DynamicResource SemiColorText2}"/>
-              <TextBlock Canvas.Left="8" Canvas.Top="134" Text="500 Mbps" FontSize="9" Foreground="{DynamicResource SemiColorText2}"/>
-              <TextBlock Canvas.Left="8" Canvas.Top="154" Text="300 Mbps" FontSize="9" Foreground="{DynamicResource SemiColorText2}"/>
-              <TextBlock Canvas.Left="8" Canvas.Top="174" Text="100 Mbps" FontSize="9" Foreground="{DynamicResource SemiColorText2}"/>
-
-              <!-- Chart Polylines -->
-              <Polyline Points="{Binding DownloadPoints}" Stroke="{DynamicResource CyanAccent}" StrokeThickness="2.5" StrokeJoin="Round"/>
-              <Polyline Points="{Binding UploadPoints}" Stroke="{DynamicResource PinkAccent}" StrokeThickness="2" StrokeJoin="Round" Opacity="0.85"/>
-            </Canvas>
-          </Grid>
-        </Border>
+          </Border>
+        </Grid>
 
         <!-- Bandwidth Monitor (Circular Progress) -->
         <Border Grid.Column="1" Classes="Card" Margin="6">
           <Grid RowDefinitions="Auto, *">
             <StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="8" Margin="0,0,0,10">
               <ic:SymbolIcon Symbol="Clock" FontSize="18" Foreground="{DynamicResource CyanAccent}" VerticalAlignment="Center"/>
-              <TextBlock Text="Giám Sát Băng Thông" FontSize="14" FontWeight="Bold" Foreground="{DynamicResource SemiColorText0}" VerticalAlignment="Center"/>
+              <TextBlock Text="{Binding Local[bandwidth_monitor]}" FontSize="14" FontWeight="Bold" Foreground="{DynamicResource SemiColorText0}" VerticalAlignment="Center"/>
             </StackPanel>
             
             <UniformGrid Grid.Row="1" Columns="2" VerticalAlignment="Center">
@@ -283,7 +342,7 @@
                 <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
                   <ic:SymbolIcon Symbol="ArrowDownload" FontSize="24" HorizontalAlignment="Center" Foreground="{DynamicResource CyanAccent}"/>
                   <TextBlock Text="{Binding DownloadSpeedText}" FontSize="12" FontWeight="Bold" Foreground="{DynamicResource SemiColorText0}" HorizontalAlignment="Center" Margin="0,4"/>
-                  <TextBlock Text="Download Use" FontSize="9" Foreground="{DynamicResource TextGray}" HorizontalAlignment="Center"/>
+                  <TextBlock Text="{Binding Local[download_use]}" FontSize="9" Foreground="{DynamicResource TextGray}" HorizontalAlignment="Center"/>
                   <TextBlock Text="{Binding DownloadUsePercentage, StringFormat={}{0:F0}%}" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource CyanAccent}" HorizontalAlignment="Center" Margin="0,2,0,0"/>
                 </StackPanel>
               </Grid>
@@ -299,7 +358,7 @@
                 <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
                   <ic:SymbolIcon Symbol="ArrowUpload" FontSize="24" HorizontalAlignment="Center" Foreground="{DynamicResource PinkAccent}"/>
                   <TextBlock Text="{Binding UploadSpeedText}" FontSize="12" FontWeight="Bold" Foreground="{DynamicResource SemiColorText0}" HorizontalAlignment="Center" Margin="0,4"/>
-                  <TextBlock Text="Upload Use" FontSize="9" Foreground="{DynamicResource TextGray}" HorizontalAlignment="Center"/>
+                  <TextBlock Text="{Binding Local[upload_use]}" FontSize="9" Foreground="{DynamicResource TextGray}" HorizontalAlignment="Center"/>
                   <TextBlock Text="{Binding UploadUsePercentage, StringFormat={}{0:F0}%}" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource PinkAccent}" HorizontalAlignment="Center" Margin="0,2,0,0"/>
                 </StackPanel>
               </Grid>

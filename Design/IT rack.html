@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AuraLink - LAN Nexus Topology</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700;800&family=Orbitron:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body {
+            background-color: #050810;
+            color: #E2E8F0;
+            overflow: hidden;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .font-orbitron { font-family: 'Orbitron', sans-serif; }
+
+        /* ================= BẢN ĐỒ KHÔNG GIAN (TOPOLOGY) ================= */
+        .topology-grid {
+            background-image: 
+                radial-gradient(circle at center, rgba(0, 255, 170, 0.03) 0%, transparent 60%),
+                linear-gradient(rgba(0, 255, 170, 0.05) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 255, 170, 0.05) 1px, transparent 1px);
+            background-size: 100% 100%, 40px 40px, 40px 40px;
+            background-position: center center;
+        }
+
+        /* Thiết bị trung tâm (Router) */
+        .gateway-node {
+            position: absolute;
+            left: 50%; top: 50%;
+            transform: translate(-50%, -50%);
+            width: 80px; height: 80px;
+            background: radial-gradient(circle, #00FFAA 0%, rgba(0,255,170,0.2) 70%);
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            box-shadow: 0 0 50px rgba(0, 255, 170, 0.4);
+            z-index: 30;
+            animation: pulse-glow 3s infinite alternate;
+        }
+
+        @keyframes pulse-glow {
+            from { box-shadow: 0 0 30px rgba(0, 255, 170, 0.2); }
+            to { box-shadow: 0 0 60px rgba(0, 255, 170, 0.6); }
+        }
+
+        /* Các thiết bị con (Client Nodes) */
+        .client-node {
+            position: absolute;
+            transform: translate(-50%, -50%);
+            display: flex; flex-direction: column; align-items: center;
+            z-index: 20;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .client-node:hover { transform: translate(-50%, -50%) scale(1.1); z-index: 40; }
+        .client-node.active .node-icon {
+            border-color: #00FFAA;
+            box-shadow: 0 0 20px rgba(0,255,170,0.5);
+            background: rgba(0, 255, 170, 0.1);
+        }
+
+        .node-icon {
+            width: 48px; height: 48px;
+            border-radius: 12px;
+            background: #090B10;
+            border: 1px solid #1A202C;
+            display: flex; align-items: center; justify-content: center;
+            color: #8993A4;
+            transition: all 0.3s;
+        }
+        
+        .node-label {
+            margin-top: 8px;
+            background: rgba(5, 8, 16, 0.8);
+            border: 1px solid rgba(255,255,170,0.1);
+            padding: 4px 8px;
+            border-radius: 6px;
+            text-align: center;
+            backdrop-filter: blur(4px);
+        }
+
+        /* ================= ĐƯỜNG MẠNG VÀ DỮ LIỆU CHẢY ================= */
+        #svg-layer {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none; /* Xuyên qua SVG để click được HTML */
+            z-index: 10;
+        }
+
+        .connection-line {
+            stroke: rgba(0, 255, 170, 0.15);
+            stroke-width: 2;
+        }
+        .connection-line.heavy {
+            stroke: rgba(255, 51, 102, 0.3); /* Đỏ nếu tải nặng */
+        }
+
+        /* Hạt dữ liệu chạy trên dây */
+        .data-packet {
+            fill: #00FFAA;
+            filter: drop-shadow(0 0 5px #00FFAA);
+        }
+        .data-packet.heavy { fill: #FF3366; filter: drop-shadow(0 0 5px #FF3366); }
+
+        /* ================= BẢNG ĐIỀU KHIỂN (INSPECTOR) ================= */
+        .inspector-panel {
+            background: linear-gradient(180deg, rgba(9,11,16,0.95) 0%, rgba(3,5,8,0.95) 100%);
+            border-left: 1px solid rgba(0, 255, 170, 0.2);
+            backdrop-filter: blur(20px);
+            box-shadow: -20px 0 50px rgba(0,0,0,0.8);
+        }
+
+        .brutal-card {
+            background: #020406;
+            border: 1px solid #1A202C;
+            border-top: 2px solid #1A202C;
+            transition: all 0.3s;
+        }
+        .brutal-card.active-stat { border-top-color: #00FFAA; }
+
+        .btn-action {
+            background: rgba(0,255,170,0.05);
+            border: 1px solid rgba(0,255,170,0.2);
+            color: #00FFAA;
+            transition: all 0.2s;
+        }
+        .btn-action:hover { background: rgba(0,255,170,0.2); box-shadow: 0 0 15px rgba(0,255,170,0.2); }
+        
+        .btn-danger {
+            background: rgba(255,51,102,0.05);
+            border: 1px solid rgba(255,51,102,0.2);
+            color: #FF3366;
+        }
+        .btn-danger:hover { background: rgba(255,51,102,0.2); box-shadow: 0 0 15px rgba(255,51,102,0.2); }
+    </style>
+</head>
+<body class="flex h-screen w-full">
+
+    <!-- KHU VỰC TRÁI: SA BÀN MẠNG KHÔNG GIAN -->
+    <div class="flex-1 relative topology-grid" id="topology-container">
+        
+        <!-- Lớp vẽ dây mạng bằng SVG -->
+        <svg id="svg-layer"></svg>
+
+        <!-- Gateway Trung tâm -->
+        <div class="gateway-node" id="gateway">
+            <i data-lucide="router" class="w-8 h-8 text-[#050810]"></i>
+            <div class="absolute -bottom-8 whitespace-nowrap text-[10px] font-bold text-[#00FFAA] bg-black/50 px-2 py-1 rounded">
+                192.168.1.1 (Gateway)
+            </div>
+        </div>
+
+        <!-- Các thiết bị con sẽ được JS sinh ra ở đây -->
+    </div>
+
+    <!-- KHU VỰC PHẢI: NODE INSPECTOR (HIỆN THÔNG TIN THIẾT BỊ) -->
+    <div class="w-[400px] inspector-panel flex flex-col z-40 transform transition-transform duration-300" id="inspector">
+        
+        <!-- Header Panel -->
+        <div class="p-6 border-b border-white/5 flex items-center gap-4">
+            <div id="insp-icon-box" class="w-12 h-12 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center">
+                <i data-lucide="scan" id="insp-icon" class="w-6 h-6 text-[#00FFAA]"></i>
+            </div>
+            <div>
+                <h2 id="insp-name" class="font-orbitron text-xl font-bold text-white tracking-wide">LAN NEXUS</h2>
+                <p id="insp-status" class="text-xs text-[#00FFAA] mt-1 flex items-center gap-1.5">
+                    <span class="w-1.5 h-1.5 rounded-full bg-[#00FFAA] animate-pulse"></span> Chờ chọn mục tiêu
+                </p>
+            </div>
+        </div>
+
+        <!-- Scrollable Content -->
+        <div class="flex-1 overflow-y-auto p-6 space-y-6 opacity-30 pointer-events-none transition-opacity duration-300" id="insp-content">
+            
+            <!-- Thông số Định danh -->
+            <div class="space-y-3">
+                <div class="flex justify-between items-center text-sm">
+                    <span class="text-slate-500 uppercase tracking-widest text-[10px]">Địa chỉ IPv4</span>
+                    <span id="insp-ip" class="font-bold text-white">--.--.--.--</span>
+                </div>
+                <div class="flex justify-between items-center text-sm">
+                    <span class="text-slate-500 uppercase tracking-widest text-[10px]">Địa chỉ MAC</span>
+                    <span id="insp-mac" class="font-bold text-slate-300">--:--:--:--:--:--</span>
+                </div>
+                <div class="flex justify-between items-center text-sm">
+                    <span class="text-slate-500 uppercase tracking-widest text-[10px]">Nhà sản xuất</span>
+                    <span id="insp-vendor" class="font-bold text-slate-300">-----</span>
+                </div>
+            </div>
+
+            <!-- Băng thông Realtime -->
+            <div>
+                <h3 class="font-orbitron text-[10px] text-slate-400 tracking-widest uppercase mb-3">Lưu lượng thời gian thực</h3>
+                <div class="grid grid-cols-2 gap-3">
+                    <div class="brutal-card active-stat p-4">
+                        <div class="flex items-center gap-2 mb-2">
+                            <i data-lucide="arrow-down" class="w-3 h-3 text-[#00FFAA]"></i>
+                            <span class="text-[10px] text-slate-500 uppercase tracking-widest">Download</span>
+                        </div>
+                        <div class="flex items-baseline gap-1">
+                            <span id="insp-dl" class="text-2xl font-bold text-white leading-none">0.0</span>
+                            <span class="text-[10px] text-slate-500">Mbps</span>
+                        </div>
+                    </div>
+                    <div class="brutal-card p-4 border-top-purple-500">
+                        <div class="flex items-center gap-2 mb-2">
+                            <i data-lucide="arrow-up" class="w-3 h-3 text-[#B82DE2]"></i>
+                            <span class="text-[10px] text-slate-500 uppercase tracking-widest">Upload</span>
+                        </div>
+                        <div class="flex items-baseline gap-1">
+                            <span id="insp-ul" class="text-2xl font-bold text-white leading-none">0.0</span>
+                            <span class="text-[10px] text-slate-500">Mbps</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Hành động Mạng -->
+            <div>
+                <h3 class="font-orbitron text-[10px] text-slate-400 tracking-widest uppercase mb-3">Tác vụ Quản trị</h3>
+                <div class="space-y-2">
+                    <button class="w-full btn-action py-3 rounded-lg text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2">
+                        <i data-lucide="terminal" class="w-4 h-4"></i> Remote / SSH
+                    </button>
+                    <button class="w-full btn-action py-3 rounded-lg text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2" style="border-color: rgba(255,204,0,0.2); color: #FFCC00; background: rgba(255,204,0,0.05);">
+                        <i data-lucide="activity" class="w-4 h-4"></i> Limit Bandwidth
+                    </button>
+                    <button class="w-full btn-danger py-3 rounded-lg text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2">
+                        <i data-lucide="ban" class="w-4 h-4"></i> Block Device
+                    </button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        lucide.createIcons();
+
+        // 1. DỮ LIỆU MẠNG NỘI BỘ (MÔ PHỎNG)
+        const devices = [
+            { id: 1, name: "CEO-MacBook-Pro", ip: "192.168.1.15", mac: "A1:B2:C3:D4:E5:F6", vendor: "Apple Inc.", type: "laptop", dl: 15.4, ul: 2.1 },
+            { id: 2, name: "IT-Server-Rack", ip: "192.168.1.100", mac: "00:11:22:33:44:55", vendor: "Dell Inc.", type: "server", dl: 850.2, ul: 420.5 },
+            { id: 3, name: "Marketing-PC-01", ip: "192.168.1.42", mac: "F8:E9:D0:C1:B2:A3", vendor: "HP", type: "monitor", dl: 2.5, ul: 0.1 },
+            { id: 4, name: "Guest-iPhone-14", ip: "192.168.1.188", mac: "1A:2B:3C:4D:5E:6F", vendor: "Apple Inc.", type: "smartphone", dl: 45.0, ul: 5.5 },
+            { id: 5, name: "Meeting-Room-TV", ip: "192.168.1.55", mac: "99:88:77:66:55:44", vendor: "Samsung", type: "tv", dl: 0.1, ul: 0.0 },
+            { id: 6, name: "Dev-Linux-Workstation", ip: "192.168.1.8", mac: "55:44:33:22:11:00", vendor: "Lenovo", type: "terminal-square", dl: 120.4, ul: 45.2 },
+            { id: 7, name: "Security-Cam-01", ip: "192.168.1.201", mac: "CC:BB:AA:99:88:77", vendor: "Hikvision", type: "cctv", dl: 0.5, ul: 15.0 }, // cctv ta dùng webcam/camera icon
+        ];
+
+        const container = document.getElementById('topology-container');
+        const svgLayer = document.getElementById('svg-layer');
+        let activeNodeId = null;
+
+        // Lưu trữ tọa độ
+        const nodesData = [];
+
+        // 2. KHỞI TẠO BẢN ĐỒ
+        function initTopology() {
+            // Lấy tọa độ Gateway (Tâm màn hình phần bên trái)
+            const centerX = container.clientWidth / 2;
+            const centerY = container.clientHeight / 2;
+
+            devices.forEach((dev, index) => {
+                // Xếp vòng tròn xung quanh Gateway
+                const total = devices.length;
+                const angle = (index / total) * (2 * Math.PI);
+                
+                // Khoảng cách (Radius) random từ 150px đến 350px để nhìn lộn xộn tự nhiên
+                const radius = 180 + Math.random() * 150;
+                
+                const x = centerX + radius * Math.cos(angle);
+                const y = centerY + radius * Math.sin(angle);
+
+                nodesData.push({ ...dev, x, y, cx: centerX, cy: centerY });
+
+                // Tạo HTML Element cho Client Node
+                const nodeEl = document.createElement('div');
+                nodeEl.className = 'client-node';
+                nodeEl.id = `node-${dev.id}`;
+                nodeEl.style.left = `${x}px`;
+                nodeEl.style.top = `${y}px`;
+                
+                // Icon tùy theo loại
+                let iconName = dev.type;
+                if(dev.type === 'cctv') iconName = 'video';
+                
+                // Cảnh báo nếu tải nặng
+                const isHeavy = dev.dl > 100 || dev.ul > 100;
+                const textColor = isHeavy ? 'text-[#FF3366]' : 'text-slate-300';
+
+                nodeEl.innerHTML = `
+                    <div class="node-icon">
+                        <i data-lucide="${iconName}" class="w-6 h-6"></i>
+                    </div>
+                    <div class="node-label">
+                        <strong class="${textColor} text-[11px] block">${dev.ip}</strong>
+                        <span class="text-slate-500 text-[9px]">${dev.name}</span>
+                    </div>
+                `;
+
+                // Sự kiện Click chọn
+                nodeEl.addEventListener('click', () => selectNode(dev.id));
+                container.appendChild(nodeEl);
+
+                // Vẽ dây (SVG Line)
+                const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+                line.setAttribute('x1', centerX);
+                line.setAttribute('y1', centerY);
+                line.setAttribute('x2', x);
+                line.setAttribute('y2', y);
+                line.setAttribute('class', `connection-line ${isHeavy ? 'heavy' : ''}`);
+                line.setAttribute('id', `line-${dev.id}`);
+                svgLayer.appendChild(line);
+            });
+
+            lucide.createIcons();
+            
+            // Bắt đầu vòng lặp bắn dữ liệu (Packets)
+            setInterval(animatePackets, 1000);
+            
+            // Vòng lặp cập nhật số liệu ảo
+            setInterval(simulateRealtimeData, 2000);
+        }
+
+        // 3. HIỂU ỨNG DỮ LIỆU (PACKETS) CHẢY TRÊN DÂY
+        function animatePackets() {
+            nodesData.forEach(dev => {
+                // Chỉ bắn hạt nếu có tải dữ liệu
+                if (dev.dl > 1 || dev.ul > 1) {
+                    const packet = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+                    packet.setAttribute('r', dev.dl > 100 ? 3 : 2);
+                    packet.setAttribute('class', `data-packet ${dev.dl > 100 ? 'heavy' : ''}`);
+                    svgLayer.appendChild(packet);
+
+                    // Animate packet dọc theo dây
+                    const startTime = performance.now();
+                    const duration = dev.dl > 100 ? 500 : 1500; // Tải nặng chạy nhanh
+                    
+                    // Đi từ Router ra Client (Mô phỏng Download)
+                    function move(time) {
+                        let progress = (time - startTime) / duration;
+                        if (progress > 1) {
+                            packet.remove();
+                            return;
+                        }
+                        const currentX = dev.cx + (dev.x - dev.cx) * progress;
+                        const currentY = dev.cy + (dev.y - dev.cy) * progress;
+                        packet.setAttribute('cx', currentX);
+                        packet.setAttribute('cy', currentY);
+                        requestAnimationFrame(move);
+                    }
+                    requestAnimationFrame(move);
+                }
+            });
+        }
+
+        // 4. CHỌN NODE & HIỂN THỊ INSPECTOR
+        function selectNode(id) {
+            // Đổi UI Nodes
+            document.querySelectorAll('.client-node').forEach(n => n.classList.remove('active'));
+            document.getElementById(`node-${id}`).classList.add('active');
+            activeNodeId = id;
+
+            // Lấy data
+            const dev = nodesData.find(d => d.id === id);
+
+            // Cập nhật Inspector
+            const inspContent = document.getElementById('insp-content');
+            inspContent.classList.remove('opacity-30', 'pointer-events-none');
+
+            document.getElementById('insp-name').innerText = dev.name;
+            document.getElementById('insp-status').innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-[#00FFAA] shadow-[0_0_8px_#00FFAA]"></span> Đang theo dõi trực tiếp';
+            document.getElementById('insp-status').className = "text-xs text-[#00FFAA] mt-1 flex items-center gap-1.5";
+            
+            let iconName = dev.type;
+            if(dev.type === 'cctv') iconName = 'video';
+            document.getElementById('insp-icon-box').innerHTML = `<i data-lucide="${iconName}" class="w-6 h-6 text-[#00FFAA]"></i>`;
+            
+            document.getElementById('insp-ip').innerText = dev.ip;
+            document.getElementById('insp-mac').innerText = dev.mac;
+            document.getElementById('insp-vendor').innerText = dev.vendor;
+            
+            updateInspectorBandwidth(dev.dl, dev.ul);
+            lucide.createIcons();
+        }
+
+        // 5. CẬP NHẬT GIAO DIỆN BĂNG THÔNG
+        function updateInspectorBandwidth(dl, ul) {
+            document.getElementById('insp-dl').innerText = dl.toFixed(1);
+            document.getElementById('insp-ul').innerText = ul.toFixed(1);
+            
+            const dlColor = dl > 100 ? '#FF3366' : '#FFFFFF';
+            document.getElementById('insp-dl').style.color = dlColor;
+        }
+
+        // 6. MÔ PHỎNG DỮ LIỆU THAY ĐỔI THEO THỜI GIAN THỰC
+        function simulateRealtimeData() {
+            nodesData.forEach(dev => {
+                // Lắc lư dữ liệu
+                let dlNoise = (Math.random() * 10 - 5);
+                let ulNoise = (Math.random() * 2 - 1);
+                
+                dev.dl = Math.max(0, dev.dl + dlNoise);
+                dev.ul = Math.max(0, dev.ul + ulNoise);
+
+                // Cập nhật UI nếu đang mở
+                if(activeNodeId === dev.id) {
+                    updateInspectorBandwidth(dev.dl, dev.ul);
+                }
+            });
+        }
+
+        // Chạy ngay khi load
+        window.onload = initTopology;
+
+        // Xử lý khi Resize màn hình (Đơn giản hóa: load lại trang)
+        window.addEventListener('resize', () => {
+            container.innerHTML = `<svg id="svg-layer"></svg>
+            <div class="gateway-node" id="gateway">
+                <i data-lucide="router" class="w-8 h-8 text-[#050810]"></i>
+                <div class="absolute -bottom-8 whitespace-nowrap text-[10px] font-bold text-[#00FFAA] bg-black/50 px-2 py-1 rounded">192.168.1.1 (Gateway)</div>
+            </div>`;
+            nodesData.length = 0; // Clear
+            initTopology();
+        });
+
+    </script>
+</body>
+</html>

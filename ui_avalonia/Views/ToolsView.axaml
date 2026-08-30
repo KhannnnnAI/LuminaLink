@@ -1,318 +1,341 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:ic="using:FluentIcons.Avalonia"
              xmlns:vm="using:ui_avalonia.ViewModels"
              xmlns:services="using:ui_avalonia.Services"
-             xmlns:controls="using:ui_avalonia.Controls"
-             xmlns:ic="using:FluentIcons.Avalonia"
-             mc:Ignorable="d" d:DesignWidth="820" d:DesignHeight="1100"
              x:Class="ui_avalonia.Views.ToolsView"
-             x:DataType="vm:ToolsViewModel">
+             x:DataType="vm:ToolsViewModel"
+             Background="Transparent">
 
-  <Grid RowDefinitions="Auto, *" VerticalAlignment="Stretch" ClipToBounds="True">
-    <!-- Tiêu đề (cố định phía trên) -->
-    <StackPanel Grid.Row="0" Spacing="6" Margin="24,24,24,12">
-      <StackPanel Orientation="Horizontal" Spacing="10">
-        <ic:SymbolIcon Symbol="Pulse" FontSize="24" Foreground="{DynamicResource SemiColorPrimary}" VerticalAlignment="Center"/>
-        <TextBlock Text="{Binding Local[menu_tools]}" FontSize="24" FontWeight="Bold" Foreground="{DynamicResource SemiColorPrimary}" VerticalAlignment="Center"/>
-      </StackPanel>
-      <TextBlock Text="{Binding Local[speed_subtitle]}" FontSize="13"
-                 Foreground="{DynamicResource SemiColorText2}"/>
-    </StackPanel>
+    <UserControl.Styles>
+        <!-- Style Thẻ kính Glassmorphism -->
+        <Style Selector="Border.GlassCard">
+            <Setter Property="Background" Value="{DynamicResource SpdCardBackground}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource SpdCardBorder}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="32"/>
+        </Style>
 
-    <!-- Nội dung cuộn -->
-    <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
-      <StackPanel Spacing="18" Margin="24,0,24,24">
+        <Style Selector="Border.GlassPill">
+            <Setter Property="Background" Value="{DynamicResource SpdPillBackground}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource SpdPillBorder}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="99"/>
+            <Setter Property="Padding" Value="16,10"/>
+        </Style>
 
-        <!-- ═══ Chọn Server (compact bar) ══════════════════════════════ -->
-        <Border CornerRadius="8" Background="{DynamicResource SemiColorBackground2}"
-                BorderBrush="{DynamicResource SemiColorBorder}" BorderThickness="1"
-                Padding="16,12">
-          <Grid ColumnDefinitions="Auto, 12, *, 12, Auto, 8, Auto">
-            <!-- Nút tải DS -->
-            <Button Grid.Column="0" Command="{Binding LoadServersCommand}"
-                    Classes="Tertiary" IsEnabled="{Binding CanRunTest}"
-                    Padding="12,8" VerticalAlignment="Center">
-              <StackPanel Orientation="Horizontal" Spacing="6">
-                <ic:SymbolIcon Symbol="ArrowClockwise" FontSize="14" VerticalAlignment="Center"/>
-                <TextBlock Text="{Binding Local[speed_load_servers]}" FontSize="12" VerticalAlignment="Center"/>
-              </StackPanel>
-            </Button>
+        <!-- Nút Phát sáng -->
+        <Style Selector="Button.BtnGlow">
+            <Setter Property="Background" Value="{DynamicResource SpdPillBackground}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource SpdPillBorder}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="24"/>
+            <Setter Property="Foreground" Value="{DynamicResource SpdTextPrimary}"/>
+            <Setter Property="Transitions">
+                <Transitions>
+                    <BrushTransition Property="BorderBrush" Duration="0:0:0.3"/>
+                    <BrushTransition Property="Background" Duration="0:0:0.3"/>
+                </Transitions>
+            </Setter>
+        </Style>
+        <Style Selector="Button.BtnGlow:pointerover /template/ ContentPresenter">
+            <Setter Property="BorderBrush" Value="{DynamicResource SpdPillBorder}"/>
+            <Setter Property="Background" Value="{DynamicResource SpdPillBackground}"/>
+        </Style>
 
-            <!-- ComboBox -->
-            <ComboBox Grid.Column="2"
-                      ItemsSource="{Binding AvailableServers}"
-                      SelectedItem="{Binding SelectedServer}"
-                      HorizontalAlignment="Stretch"
-                      VerticalAlignment="Center"
-                      IsEnabled="{Binding CanRunTest}">
-              <ComboBox.ItemTemplate>
-                <DataTemplate x:DataType="services:SpeedtestServer">
-                  <StackPanel Orientation="Horizontal" Spacing="8">
-                    <ic:SymbolIcon Symbol="Globe" FontSize="14" VerticalAlignment="Center" Margin="0,0,4,0"/>
-                    <TextBlock Text="{Binding DisplayName}" VerticalAlignment="Center" FontSize="12"/>
-                  </StackPanel>
-                </DataTemplate>
-              </ComboBox.ItemTemplate>
-            </ComboBox>
+        <!-- Cột trong Bảng Lịch sử -->
+        <Style Selector="TextBlock.ColHeader">
+            <Setter Property="Foreground" Value="{DynamicResource SpdTextSecondary}"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="LetterSpacing" Value="1"/>
+        </Style>
 
-            <!-- Trạng thái -->
-            <TextBlock Grid.Column="4" Text="{Binding ServerLoadStatus}"
-                       FontSize="11" Foreground="{DynamicResource SemiColorText2}"
-                       VerticalAlignment="Center" MaxWidth="140" TextTrimming="CharacterEllipsis"/>
+        <!-- Font mono cho số liệu -->
+        <Style Selector="TextBlock.Mono">
+            <Setter Property="FontFamily" Value="avares://ui_avalonia/Assets/JetBrains_Mono/static#JetBrains Mono"/>
+        </Style>
+    </UserControl.Styles>
 
-            <!-- Nút đo -->
-            <Button Grid.Column="6" Command="{Binding RunSpeedtestCommand}"
-                    Classes="Primary" Padding="16,9"
-                    VerticalAlignment="Center"
-                    IsEnabled="{Binding CanRunTest}">
-              <StackPanel Orientation="Horizontal" Spacing="6">
-                <ic:SymbolIcon Symbol="Play" FontSize="14" VerticalAlignment="Center"/>
-                <TextBlock Text="{Binding Local[speed_run]}" FontWeight="Bold" FontSize="12" VerticalAlignment="Center"/>
-              </StackPanel>
-            </Button>
-          </Grid>
-        </Border>
+    <Grid>
+        <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+            <StackPanel Width="1000" Margin="0,48,0,48" Spacing="24">
 
-        <!-- ═══ Thanh tiến trình (khi đang đo) ════════════════════════ -->
-        <Border CornerRadius="6" Background="{DynamicResource SemiColorBackground2}"
-                BorderBrush="{DynamicResource SemiColorBorder}" BorderThickness="1"
-                Padding="16,10" IsVisible="{Binding IsTestingSpeed}">
-          <StackPanel Spacing="8">
-            <Grid ColumnDefinitions="*, Auto">
-              <TextBlock Grid.Column="0" Text="{Binding SpeedtestProgress}"
-                         FontSize="12" Foreground="{DynamicResource SemiColorText2}"/>
-              <TextBlock Grid.Column="1"
-                         Text="{Binding SpeedtestProgressValue, StringFormat={}{0:F0}%}"
-                         FontSize="13" FontWeight="Bold"
-                         Foreground="{DynamicResource SemiColorPrimary}"/>
-            </Grid>
-            <ProgressBar Value="{Binding SpeedtestProgressValue}" Minimum="0" Maximum="100"
-                         Height="6" Foreground="{DynamicResource SemiColorPrimary}"/>
-          </StackPanel>
-        </Border>
+                <!-- ========================= KHỐI 1: SPEEDTEST TRUNG TÂM ========================= -->
+                <Border Classes="GlassCard" Padding="48" ClipToBounds="False">
+                    <StackPanel>
+                        
+                        <!-- Header -->
+                        <Grid ColumnDefinitions="*, Auto">
+                            <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="16">
+                                <Border Width="48" Height="48" CornerRadius="16" Background="{DynamicResource SpdIconBackground}" BorderBrush="{DynamicResource SpdPillBorder}" BorderThickness="1">
+                                    <ic:SymbolIcon Symbol="Pulse" Foreground="{DynamicResource TextPrimary}" FontSize="24" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding Local[tools_diag_title]}" FontSize="24" FontWeight="Bold" Foreground="{DynamicResource SpdTextPrimary}" LetterSpacing="0.5"/>
+                                    <TextBlock Text="{Binding Local[tools_diag_subtitle]}" Foreground="{DynamicResource SpdTextSecondary}" FontSize="14" FontWeight="Medium" Margin="0,4,0,0"/>
+                                </StackPanel>
+                            </StackPanel>
 
-        <!-- ═══ Khu vực Gauge chính (nền động) ═════════════════════════ -->
-        <Border CornerRadius="12" Background="{DynamicResource SemiColorBackground2}"
-                BorderBrush="{DynamicResource SemiColorBorder}" BorderThickness="1"
-                Padding="24,20">
-          <StackPanel Spacing="8">
+                            <!-- Dropdown Server -->
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="12">
+                                <Button Command="{Binding LoadServersCommand}" IsEnabled="{Binding CanRunTest}" Background="{DynamicResource SpdPillBackground}" BorderBrush="{DynamicResource SpdPillBorder}" BorderThickness="1" CornerRadius="16" Padding="12">
+                                    <ic:SymbolIcon Symbol="ArrowClockwise" Foreground="#00D2FF" FontSize="16"/>
+                                </Button>
+                                <ComboBox ItemsSource="{Binding AvailableServers}" SelectedItem="{Binding SelectedServer}" IsEnabled="{Binding CanRunTest}" Background="{DynamicResource SpdPillBackground}" BorderBrush="{DynamicResource SpdPillBorder}" CornerRadius="16" Padding="16,12" Width="280">
+                                    <ComboBox.ItemTemplate>
+                                        <DataTemplate x:DataType="services:SpeedtestServer">
+                                            <Grid ColumnDefinitions="Auto, *">
+                                                <ic:SymbolIcon Grid.Column="0" Symbol="Globe" FontSize="14" Foreground="#00D2FF" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                                <TextBlock Grid.Column="1" Text="{Binding DisplayName}" Foreground="{DynamicResource SpdTextPrimary}" FontSize="14" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" MaxWidth="190"/>
+                                            </Grid>
+                                        </DataTemplate>
+                                    </ComboBox.ItemTemplate>
+                                </ComboBox>
+                            </StackPanel>
+                        </Grid>
 
-            <!-- ── Stats row: PING | DOWNLOAD | UPLOAD ── -->
-            <Grid ColumnDefinitions="*, Auto, *, Auto, *" Margin="0,0,0,6">
+                        <TextBlock Text="{Binding ServerLoadStatus}" Foreground="{DynamicResource SpdTextSecondary}" FontSize="12" HorizontalAlignment="Right" Margin="0,8,0,0"/>
 
-              <!-- PING -->
-              <StackPanel Grid.Column="0" HorizontalAlignment="Center" Spacing="4">
-                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="5">
-                  <ic:SymbolIcon Symbol="Pulse" FontSize="12" Foreground="{DynamicResource SemiColorText2}" VerticalAlignment="Center"/>
-                  <TextBlock Text="PING" FontSize="10" FontWeight="Bold"
-                             Foreground="{DynamicResource SemiColorText2}" VerticalAlignment="Center"/>
-                </StackPanel>
-                <TextBlock Text="{Binding PingLatency, StringFormat={}{0:F1}}"
-                           FontSize="22" FontWeight="Heavy" HorizontalAlignment="Center"
-                           Foreground="{DynamicResource SemiColorText0}"/>
-                <TextBlock Text="ms" FontSize="10" HorizontalAlignment="Center"
-                           Foreground="{DynamicResource SemiColorText2}"/>
-              </StackPanel>
+                        <!-- KHU VỰC ĐỒNG HỒ & CAPSULES -->
+                        <Grid Height="400" Margin="0,40,0,24">
+                            
+                            <!-- 1. CAPSULE DOWNLOAD (Đính mép trái) -->
+                            <Border HorizontalAlignment="Left" VerticalAlignment="Center" 
+                                    Margin="-48,0,0,0" Width="260" Height="130"
+                                    Background="{DynamicResource SpdCardBackground}" BorderThickness="1" CornerRadius="0,65,65,0">
+                                <Border.BorderBrush>
+                                    <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,0%">
+                                        <GradientStop Offset="0" Color="Transparent"/>
+                                        <GradientStop Offset="0.4" Color="#4D00D2FF"/>
+                                        <GradientStop Offset="1" Color="#B300D2FF"/>
+                                    </LinearGradientBrush>
+                                </Border.BorderBrush>
+                                <Border.Effect><DropShadowEffect Color="#00D2FF" BlurRadius="20" Opacity="0.15"/></Border.Effect>
+                                <StackPanel VerticalAlignment="Center" Margin="56,0,32,0">
+                                    <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center">
+                                        <TextBlock Text="{Binding Local[tools_download]}" Foreground="#00D2FF" FontSize="12" FontWeight="Bold" LetterSpacing="1" VerticalAlignment="Center"/>
+                                        <Border Width="20" Height="20" CornerRadius="10" BorderBrush="#00D2FF" BorderThickness="1.5" VerticalAlignment="Center">
+                                            <ic:SymbolIcon Symbol="ArrowDown" Foreground="#00D2FF" FontSize="12" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                        </Border>
+                                    </StackPanel>
+                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,8,0,0">
+                                        <TextBlock Classes="Mono" Text="{Binding DownloadSpeed}" FontSize="38" FontWeight="ExtraBold" FontStyle="Italic" Foreground="{DynamicResource SpdTextPrimary}"/>
+                                        <TextBlock Classes="Mono" Text="{Binding DownloadDecimal}" FontSize="18" FontWeight="Bold" FontStyle="Italic" Foreground="{DynamicResource SpdTextSecondary}" Margin="2,0,0,5" VerticalAlignment="Bottom"/>
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
 
-              <!-- Separator -->
-              <Border Grid.Column="1" Width="1" Background="{DynamicResource SemiColorBorder}"
-                      Margin="0,8" VerticalAlignment="Stretch"/>
+                            <!-- 2. CAPSULE UPLOAD (Đính mép phải) -->
+                            <Border HorizontalAlignment="Right" VerticalAlignment="Center" 
+                                    Margin="0,0,-48,0" Width="260" Height="130"
+                                    Background="{DynamicResource SpdCardBackground}" BorderThickness="1" CornerRadius="65,0,0,65">
+                                <Border.BorderBrush>
+                                    <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,0%">
+                                        <GradientStop Offset="0" Color="#B3B82DE2"/>
+                                        <GradientStop Offset="0.6" Color="#4DB82DE2"/>
+                                        <GradientStop Offset="1" Color="Transparent"/>
+                                    </LinearGradientBrush>
+                                </Border.BorderBrush>
+                                <Border.Effect><DropShadowEffect Color="#B82DE2" BlurRadius="20" Opacity="0.15"/></Border.Effect>
+                                <StackPanel VerticalAlignment="Center" Margin="32,0,56,0">
+                                    <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center">
+                                        <TextBlock Text="{Binding Local[tools_upload]}" Foreground="#B82DE2" FontSize="12" FontWeight="Bold" LetterSpacing="1" VerticalAlignment="Center"/>
+                                        <Border Width="20" Height="20" CornerRadius="10" BorderBrush="#B82DE2" BorderThickness="1.5" VerticalAlignment="Center">
+                                            <ic:SymbolIcon Symbol="ArrowUp" Foreground="#B82DE2" FontSize="12" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                        </Border>
+                                    </StackPanel>
+                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,8,0,0">
+                                        <TextBlock Classes="Mono" Text="{Binding UploadSpeed}" FontSize="38" FontWeight="ExtraBold" FontStyle="Italic" Foreground="{DynamicResource SpdTextPrimary}"/>
+                                        <TextBlock Classes="Mono" Text="{Binding UploadDecimal}" FontSize="18" FontWeight="Bold" FontStyle="Italic" Foreground="{DynamicResource SpdTextSecondary}" Margin="2,0,0,5" VerticalAlignment="Bottom"/>
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
 
-              <!-- DOWNLOAD -->
-              <StackPanel Grid.Column="2" HorizontalAlignment="Center" Spacing="4">
-                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="5">
-                  <ic:SymbolIcon Symbol="ArrowDownload" FontSize="12" Foreground="{DynamicResource GreenAccent}" VerticalAlignment="Center"/>
-                  <TextBlock Text="DOWNLOAD" FontSize="10" FontWeight="Bold"
-                             Foreground="{DynamicResource SemiColorText2}" VerticalAlignment="Center"/>
-                </StackPanel>
-                <TextBlock Text="{Binding DownloadSpeed, StringFormat={}{0:F2}}"
-                           FontSize="22" FontWeight="Heavy" HorizontalAlignment="Center"
-                           Foreground="{DynamicResource GreenAccent}"/>
-                <TextBlock Text="Mbps" FontSize="10" HorizontalAlignment="Center"
-                           Foreground="{DynamicResource SemiColorText2}"/>
-              </StackPanel>
+                            <!-- 3. PILL PING (Dưới trái) -->
+                            <Border Classes="GlassPill" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="80,0,0,0">
+                                <StackPanel Orientation="Horizontal" Spacing="14">
+                                    <Border Width="42" Height="42" CornerRadius="21" Background="#1A10B981" BorderBrush="#3310B981" BorderThickness="1">
+                                        <ic:SymbolIcon Symbol="Target" Foreground="#10B981" FontSize="20"/>
+                                    </Border>
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding Local[tools_ping]}" Foreground="#CC10B981" FontSize="11" FontWeight="Bold" LetterSpacing="1"/>
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock Classes="Mono" Text="{Binding PingValue}" FontSize="22" FontWeight="Bold" FontStyle="Italic" Foreground="{DynamicResource SpdTextPrimary}"/>
+                                            <TextBlock Text="ms" FontSize="11" Foreground="{DynamicResource SpdTextSecondary}" Margin="4,0,0,4" VerticalAlignment="Bottom"/>
+                                        </StackPanel>
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
 
-              <!-- Separator -->
-              <Border Grid.Column="3" Width="1" Background="{DynamicResource SemiColorBorder}"
-                      Margin="0,8" VerticalAlignment="Stretch"/>
+                            <!-- 4. PILL JITTER (Dưới phải) -->
+                            <Border Classes="GlassPill" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,80,0">
+                                <StackPanel Orientation="Horizontal" Spacing="14">
+                                    <Border Width="42" Height="42" CornerRadius="21" Background="{DynamicResource SpdPillBackground}" BorderBrush="{DynamicResource SpdPillBorder}" BorderThickness="1">
+                                        <ic:SymbolIcon Symbol="Pulse" Foreground="{DynamicResource SpdTextPrimary}" FontSize="20"/>
+                                    </Border>
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding Local[tools_jitter]}" Foreground="{DynamicResource SpdTextSecondary}" FontSize="11" FontWeight="Bold" LetterSpacing="1"/>
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock Classes="Mono" Text="{Binding JitterValue}" FontSize="22" FontWeight="Bold" FontStyle="Italic" Foreground="{DynamicResource SpdTextPrimary}"/>
+                                            <TextBlock Text="ms" FontSize="11" Foreground="{DynamicResource SpdTextSecondary}" Margin="4,0,0,4" VerticalAlignment="Bottom"/>
+                                        </StackPanel>
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
 
-              <!-- UPLOAD -->
-              <StackPanel Grid.Column="4" HorizontalAlignment="Center" Spacing="4">
-                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="5">
-                  <ic:SymbolIcon Symbol="ArrowUpload" FontSize="12" Foreground="{DynamicResource PinkAccent}" VerticalAlignment="Center"/>
-                  <TextBlock Text="UPLOAD" FontSize="10" FontWeight="Bold"
-                             Foreground="{DynamicResource SemiColorText2}" VerticalAlignment="Center"/>
-                </StackPanel>
-                <TextBlock Text="{Binding UploadSpeed, StringFormat={}{0:F2}}"
-                           FontSize="22" FontWeight="Heavy" HorizontalAlignment="Center"
-                           Foreground="{DynamicResource PinkAccent}"/>
-                <TextBlock Text="Mbps" FontSize="10" HorizontalAlignment="Center"
-                           Foreground="{DynamicResource SemiColorText2}"/>
-              </StackPanel>
-            </Grid>
+                            <!-- 5. ĐỒNG HỒ TRUNG TÂM -->
+                            <Viewbox Width="380" Height="380" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,-10,0,0">
+                                <Canvas Width="300" Height="300">
+                                    
+                                    <!-- Labels vòng cung -->
+                                    <TextBlock Text="0" Foreground="{DynamicResource SpdTextSecondary}" FontSize="11" FontWeight="Bold" Canvas.Left="15" Canvas.Top="215"/>
+                                    <TextBlock Text="100" Foreground="{DynamicResource SpdTextSecondary}" FontSize="11" FontWeight="Bold" Canvas.Left="-5" Canvas.Top="132"/>
+                                    <TextBlock Text="300" Foreground="{DynamicResource SpdTextSecondary}" FontSize="11" FontWeight="Bold" Canvas.Left="25" Canvas.Top="52"/>
+                                    <TextBlock Text="500" Foreground="{DynamicResource SpdTextSecondary}" FontSize="11" FontWeight="Bold" Canvas.Left="95" Canvas.Top="4"/>
+                                    <TextBlock Text="1G" Foreground="#00D2FF" FontSize="11" FontWeight="Bold" Canvas.Left="185" Canvas.Top="4"/>
+                                    <TextBlock Text="2.5G" Foreground="#00D2FF" FontSize="11" FontWeight="Bold" Canvas.Left="255" Canvas.Top="52"/>
+                                    <TextBlock Text="5G" Foreground="#B82DE2" FontSize="11" FontWeight="Bold" Canvas.Left="285" Canvas.Top="132"/>
+                                    <TextBlock Text="10G" Foreground="#B82DE2" FontSize="11" FontWeight="Bold" Canvas.Left="265" Canvas.Top="215"/>
 
-            <!-- ── Gauge control ── -->
-            <controls:SpeedGaugeControl
-                Speed="{Binding GaugeDisplayValue}"
-                IsUpload="{Binding IsUploadingPhase}"
-                Width="360" Height="310"
-                HorizontalAlignment="Center"
-                Margin="0,4,0,0"/>
+                                    <!-- Track Background (Vòng nền xám trơn) -->
+                                    <Path Data="M 50.5 207.5 A 115 115 0 1 1 249.5 207.5" Stroke="{DynamicResource SpdGaugeTrack}" StrokeThickness="16" StrokeLineCap="Round" />
 
-            <!-- ── Jitter & Packet Loss (mini cards) ── -->
-            <Grid ColumnDefinitions="*, 10, *" Margin="40,4,40,0">
-              <Border Grid.Column="0" CornerRadius="6" Background="{DynamicResource SemiColorBackground1}"
-                      BorderBrush="{DynamicResource SemiColorBorder}" BorderThickness="1"
-                      Padding="12,8" HorizontalAlignment="Stretch">
-                <StackPanel HorizontalAlignment="Center" Spacing="2">
-                  <TextBlock Text="JITTER" FontSize="9" FontWeight="Bold"
-                             HorizontalAlignment="Center" Foreground="{DynamicResource SemiColorText2}"/>
-                  <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="3">
-                    <TextBlock Text="{Binding Jitter, StringFormat={}{0:F2}}"
-                               FontSize="16" FontWeight="Heavy" Foreground="{DynamicResource PinkAccent}"/>
-                    <TextBlock Text="ms" FontSize="10" VerticalAlignment="Bottom"
-                               Foreground="{DynamicResource SemiColorText2}" Margin="0,0,0,1"/>
-                  </StackPanel>
-                </StackPanel>
-              </Border>
+                                    <!-- Arc Progress (Dải sáng chạy) -->
+                                    <Path Data="M 50.5 207.5 A 115 115 0 1 1 249.5 207.5" 
+                                          Stroke="{Binding GaugeColor}" 
+                                          StrokeThickness="16" 
+                                          StrokeLineCap="Round"
+                                          StrokeDashArray="30.106875, 30.106875"
+                                          StrokeDashOffset="{Binding GaugeOffset}">
+                                        <Path.Effect>
+                                            <DropShadowEffect Color="{Binding GlowColor}" BlurRadius="12" Opacity="0.6"/>
+                                        </Path.Effect>
+                                    </Path>
 
-              <Border Grid.Column="2" CornerRadius="6" Background="{DynamicResource SemiColorBackground1}"
-                      BorderBrush="{DynamicResource SemiColorBorder}" BorderThickness="1"
-                      Padding="12,8" HorizontalAlignment="Stretch">
-                <StackPanel HorizontalAlignment="Center" Spacing="2">
-                  <TextBlock Text="PACKET LOSS" FontSize="9" FontWeight="Bold"
-                             HorizontalAlignment="Center" Foreground="{DynamicResource SemiColorText2}"/>
-                  <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="3">
-                    <TextBlock Text="{Binding PacketLoss, StringFormat={}{0:F1}}"
-                               FontSize="16" FontWeight="Heavy" Foreground="{DynamicResource SemiColorDanger}"/>
-                    <TextBlock Text="%" FontSize="10" VerticalAlignment="Bottom"
-                               Foreground="{DynamicResource SemiColorText2}" Margin="0,0,0,1"/>
-                  </StackPanel>
-                </StackPanel>
-              </Border>
-            </Grid>
+                                    <!-- Text trung tâm -->
+                                    <StackPanel Canvas.Left="0" Canvas.Top="100" Width="300" VerticalAlignment="Center" HorizontalAlignment="Center">
+                                        <TextBlock Text="{Binding StatusText}" Foreground="{Binding StatusColor}" FontSize="12" FontWeight="Bold" LetterSpacing="2" HorizontalAlignment="Center" Margin="0,0,0,8"/>
+                                        
+                                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Bottom">
+                                            <TextBlock Classes="Mono" Text="{Binding MainSpeed}" FontSize="56" FontWeight="ExtraBold" FontStyle="Italic" Foreground="{Binding MainTextColor}" Margin="0,0,2,0"/>
+                                            <TextBlock Classes="Mono" Text="{Binding MainDecimal}" FontSize="20" FontWeight="Bold" FontStyle="Italic" Foreground="{DynamicResource SpdTextSecondary}" Margin="0,0,0,10" VerticalAlignment="Bottom"/>
+                                        </StackPanel>
+                                    </StackPanel>
+                                </Canvas>
+                            </Viewbox>
+                        </Grid>
 
-            <!-- ── Server + ISP info ── -->
-            <StackPanel Spacing="8" Margin="0,12,0,0">
-              <!-- Server -->
-              <StackPanel Orientation="Horizontal" Spacing="10" Margin="12,0">
-                <Border CornerRadius="16" Width="32" Height="32"
-                        Background="{DynamicResource SemiColorBackground1}"
-                        BorderBrush="{DynamicResource SemiColorBorder}" BorderThickness="1"
-                        VerticalAlignment="Center">
-                  <ic:SymbolIcon Symbol="Globe" FontSize="16" Foreground="{DynamicResource SemiColorText0}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        <!-- NÚT KÍCH HOẠT -->
+                        <Button Classes="BtnGlow" Command="{Binding StartTestCommand}" Width="240" Height="48" CornerRadius="24" HorizontalAlignment="Center" Margin="0,40,0,0" IsEnabled="{Binding CanRunTest}">
+                            <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                <ic:SymbolIcon Symbol="Flash" Foreground="#00D2FF" FontSize="18"/>
+                                <TextBlock Text="{Binding ButtonText}" FontSize="15" FontWeight="Bold" LetterSpacing="1.5" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+
+                    </StackPanel>
                 </Border>
-                <StackPanel VerticalAlignment="Center" Spacing="1">
-                  <TextBlock Text="{Binding SpeedtestServer}"
-                             FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource SemiColorText0}"/>
-                </StackPanel>
-              </StackPanel>
 
-              <!-- ISP -->
-              <StackPanel Orientation="Horizontal" Spacing="10" Margin="12,0"
-                          IsVisible="{Binding IspName, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
-                <Border CornerRadius="16" Width="32" Height="32"
-                        Background="{DynamicResource SemiColorBackground1}"
-                        BorderBrush="{DynamicResource SemiColorBorder}" BorderThickness="1"
-                        VerticalAlignment="Center">
-                  <ic:SymbolIcon Symbol="Router" FontSize="16" Foreground="{DynamicResource SemiColorText2}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                <!-- ========================= KHỐI 2: THÔNG TIN IP PUBLIC ========================= -->
+                <Border Classes="GlassCard" Padding="32">
+                    <Grid RowDefinitions="Auto, Auto, Auto">
+                        <Grid ColumnDefinitions="*, Auto" Margin="0,0,0,32">
+                            <TextBlock Grid.Column="0" Text="{Binding Local[tools_geoip_title]}" FontSize="18" FontWeight="Bold" Foreground="#00D2FF"/>
+                            <Button Grid.Column="1" Command="{Binding QueryGeoIpCommand}" IsEnabled="{Binding !IsGeoIpQuerying}" Background="{DynamicResource SpdPillBackground}" BorderBrush="{DynamicResource SpdPillBorder}" BorderThickness="1" CornerRadius="12" Padding="16,8">
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <ic:SymbolIcon Symbol="Location" Foreground="#00D2FF" FontSize="16"/>
+                                    <TextBlock Text="{Binding Local[tools_geoip_lookup]}" Foreground="#00D2FF" FontSize="14" FontWeight="Medium"/>
+                                </StackPanel>
+                            </Button>
+                        </Grid>
+
+                        <Grid Grid.Row="1" ColumnDefinitions="180, *" RowDefinitions="Auto,Auto,Auto,Auto,Auto">
+                            <TextBlock Grid.Row="0" Grid.Column="0" Text="{Binding Local[tools_geoip_ip]}" Foreground="{DynamicResource SpdTextSecondary}" FontSize="15" Margin="0,0,0,16"/>
+                            <TextBlock Grid.Row="0" Grid.Column="1" Classes="Mono" Text="{Binding PublicIp}" Foreground="{DynamicResource SpdTextPrimary}" FontSize="16" FontWeight="Bold" LetterSpacing="1" Margin="0,0,0,16"/>
+
+                            <TextBlock Grid.Row="1" Grid.Column="0" Text="{Binding Local[tools_geoip_country]}" Foreground="{DynamicResource SpdTextSecondary}" FontSize="15" Margin="0,0,0,16"/>
+                            <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding Country}" Foreground="{DynamicResource SpdTextPrimary}" FontSize="15" FontWeight="Medium" Margin="0,0,0,16"/>
+
+                            <TextBlock Grid.Row="2" Grid.Column="0" Text="{Binding Local[tools_geoip_region]}" Foreground="{DynamicResource SpdTextSecondary}" FontSize="15" Margin="0,0,0,16"/>
+                            <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding Region}" Foreground="{DynamicResource SpdTextPrimary}" FontSize="15" FontWeight="Medium" Margin="0,0,0,16"/>
+
+                            <TextBlock Grid.Row="3" Grid.Column="0" Text="{Binding Local[tools_geoip_isp]}" Foreground="{DynamicResource SpdTextSecondary}" FontSize="15" Margin="0,0,0,16"/>
+                            <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding Isp}" Foreground="{DynamicResource SpdTextPrimary}" FontSize="15" FontWeight="Medium" Margin="0,0,0,16"/>
+
+                            <TextBlock Grid.Row="4" Grid.Column="0" Text="{Binding Local[tools_geoip_coords]}" Foreground="{DynamicResource SpdTextSecondary}" FontSize="15" Margin="0,0,0,16"/>
+                            <TextBlock Grid.Row="4" Grid.Column="1" Classes="Mono" Text="{Binding Coordinates}" Foreground="{DynamicResource SpdTextPrimary}" FontSize="14" Margin="0,0,0,16"/>
+                        </Grid>
+
+                        <Border Grid.Row="2" BorderBrush="{DynamicResource SpdPillBorder}" BorderThickness="0,1,0,0" Margin="0,16,0,0" Padding="0,20,0,0">
+                            <Grid ColumnDefinitions="*, Auto">
+                                <TextBlock Grid.Column="0" Text="{Binding GeoIpStatus}" Foreground="{DynamicResource SpdTextSecondary}" FontSize="13" VerticalAlignment="Center"/>
+                                <Button Grid.Column="1" Command="{Binding OpenMapsCommand}" Background="Transparent" Padding="0" VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding Local[tools_geoip_map]}" Foreground="#00D2FF" FontSize="13" FontWeight="Bold"/>
+                                </Button>
+                            </Grid>
+                        </Border>
+                    </Grid>
                 </Border>
-                <TextBlock Text="{Binding IspName}"
-                           FontSize="13" Foreground="{DynamicResource SemiColorText1}" VerticalAlignment="Center"/>
-              </StackPanel>
 
-              <!-- Result URL -->
-              <Button IsVisible="{Binding ResultUrl, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
-                      Command="{Binding OpenResultUrlCommand}"
-                      Theme="{StaticResource ButtonSecondary}" Padding="14,10" Margin="12,12,0,0"
-                      HorizontalAlignment="Left">
-                <StackPanel Orientation="Horizontal" Spacing="8">
-                  <ic:SymbolIcon Symbol="Link" FontSize="16" VerticalAlignment="Center"/>
-                  <TextBlock Text="{Binding Local[speed_result_url]}"
-                             FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center"/>
-                </StackPanel>
-              </Button>
+                <!-- ========================= KHỐI 3: BẢNG LỊCH SỬ ========================= -->
+                <Border Classes="GlassCard" Padding="32">
+                    <Grid RowDefinitions="Auto, *">
+                        <Grid ColumnDefinitions="*, Auto" Margin="0,0,0,24">
+                            <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="12">
+                                <ic:SymbolIcon Symbol="History" Foreground="#B82DE2" FontSize="20"/>
+                                <TextBlock Text="{Binding Local[tools_hist_title]}" FontSize="18" FontWeight="Bold" Foreground="{DynamicResource SpdTextPrimary}" LetterSpacing="0.5"/>
+                            </StackPanel>
+                            <Button Grid.Column="1" Content="{Binding Local[tools_hist_clear]}" Background="Transparent" Foreground="{DynamicResource SpdTextSecondary}" FontSize="11" FontWeight="Bold" LetterSpacing="1" Command="{Binding ClearHistoryCommand}"/>
+                        </Grid>
+
+                        <Grid Grid.Row="1" RowDefinitions="Auto, *">
+                            <!-- Table Header -->
+                            <Border BorderBrush="{DynamicResource SpdPillBorder}" BorderThickness="0,0,0,1" Padding="16,0,16,16">
+                                <Grid ColumnDefinitions="2*, 2*, 1*, 1.5*, 1.5*">
+                                    <TextBlock Grid.Column="0" Text="{Binding Local[tools_hist_time]}" Classes="ColHeader"/>
+                                    <TextBlock Grid.Column="1" Text="{Binding Local[tools_hist_server]}" Classes="ColHeader"/>
+                                    <TextBlock Grid.Column="2" Text="{Binding Local[tools_hist_ping]}" Classes="ColHeader" HorizontalAlignment="Center"/>
+                                    <TextBlock Grid.Column="3" Text="{Binding Local[tools_hist_dl]}" Classes="ColHeader" Foreground="#00D2FF" HorizontalAlignment="Right"/>
+                                    <TextBlock Grid.Column="4" Text="{Binding Local[tools_hist_ul]}" Classes="ColHeader" Foreground="#B82DE2" HorizontalAlignment="Right"/>
+                                </Grid>
+                            </Border>
+
+                            <!-- Table Body -->
+                            <ListBox Grid.Row="1" ItemsSource="{Binding HistoryList}" Background="Transparent" BorderThickness="0" Margin="0,8,0,0" MinHeight="100">
+                                <ListBox.Styles>
+                                    <Style Selector="ListBoxItem">
+                                        <Setter Property="Padding" Value="0"/>
+                                        <Setter Property="BorderBrush" Value="{DynamicResource SpdTableBorder}"/>
+                                        <Setter Property="BorderThickness" Value="0,0,0,1"/>
+                                    </Style>
+                                    <Style Selector="ListBoxItem:pointerover /template/ ContentPresenter">
+                                        <Setter Property="Background" Value="{DynamicResource SpdCardBackground}"/>
+                                    </Style>
+                                </ListBox.Styles>
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:HistoryRecord">
+                                        <Grid ColumnDefinitions="2*, 2*, 1*, 1.5*, 1.5*" Margin="16,12">
+                                            <TextBlock Grid.Column="0" Text="{Binding TimeStr}" Foreground="{Binding TimeColor}" FontWeight="Medium" VerticalAlignment="Center" FontSize="14"/>
+                                            <TextBlock Grid.Column="1" Text="{Binding ServerName}" Foreground="{DynamicResource SpdTextPrimary}" FontWeight="Medium" VerticalAlignment="Center" FontSize="14"/>
+                                            <TextBlock Grid.Column="2" Classes="Mono" Text="{Binding Ping}" Foreground="{DynamicResource SpdTextPrimary}" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="14"/>
+                                            
+                                            <TextBlock Grid.Column="3" Classes="Mono" Text="{Binding Download}" Foreground="#00D2FF" FontWeight="Bold" HorizontalAlignment="Right" VerticalAlignment="Center" FontSize="16">
+                                                <TextBlock.Effect><DropShadowEffect Color="#00D2FF" BlurRadius="10" Opacity="0.3"/></TextBlock.Effect>
+                                            </TextBlock>
+                                            
+                                            <TextBlock Grid.Column="4" Classes="Mono" Text="{Binding Upload}" Foreground="#B82DE2" FontWeight="Bold" HorizontalAlignment="Right" VerticalAlignment="Center" FontSize="16">
+                                                <TextBlock.Effect><DropShadowEffect Color="#B82DE2" BlurRadius="10" Opacity="0.3"/></TextBlock.Effect>
+                                            </TextBlock>
+                                        </Grid>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+                        </Grid>
+                    </Grid>
+                </Border>
+
             </StackPanel>
-
-          </StackPanel>
-        </Border>
-
-        <!-- ═══ GeoIP ══════════════════════════════════════════════════ -->
-        <Border CornerRadius="8" Background="{DynamicResource SemiColorBackground2}"
-                BorderBrush="{DynamicResource SemiColorBorder}" BorderThickness="1"
-                Padding="20">
-          <StackPanel Spacing="15">
-            <Grid ColumnDefinitions="*, Auto">
-              <TextBlock Grid.Column="0" Text="{Binding Local[geoip_title]}"
-                         FontWeight="Bold" FontSize="16"
-                         Foreground="{DynamicResource SemiColorPrimary}"/>
-              <Button Grid.Column="1" Command="{Binding QueryGeoIpCommand}"
-                      Classes="Primary" IsEnabled="{Binding !IsGeoIpQuerying}">
-                <StackPanel Orientation="Horizontal" Spacing="6">
-                  <ic:SymbolIcon Symbol="Location" FontSize="14" VerticalAlignment="Center"/>
-                  <TextBlock Text="{Binding Local[geoip_query]}" VerticalAlignment="Center"/>
-                </StackPanel>
-              </Button>
-            </Grid>
-
-            <Grid ColumnDefinitions="150, *"
-                  RowDefinitions="Auto, Auto, Auto, Auto, Auto, Auto, Auto, Auto"
-                  Margin="0,5,0,8">
-
-              <TextBlock Grid.Column="0" Grid.Row="0" Text="{Binding Local[geoip_ip]}"
-                         Foreground="{DynamicResource SemiColorText2}" Margin="0,6"/>
-              <TextBlock Grid.Column="1" Grid.Row="0" Text="{Binding PublicIp}"
-                         FontWeight="SemiBold" Margin="0,6"/>
-
-              <TextBlock Grid.Column="0" Grid.Row="1" Text="{Binding Local[geoip_country]}"
-                         Foreground="{DynamicResource SemiColorText2}" Margin="0,6"/>
-              <TextBlock Grid.Column="1" Grid.Row="1" Text="{Binding Country}"
-                         FontWeight="SemiBold" Margin="0,6"/>
-
-              <TextBlock Grid.Column="0" Grid.Row="2" Text="{Binding Local[geoip_region]}"
-                         Foreground="{DynamicResource SemiColorText2}" Margin="0,6"/>
-              <TextBlock Grid.Column="1" Grid.Row="2" Text="{Binding Region}"
-                         FontWeight="SemiBold" Margin="0,6"/>
-
-              <TextBlock Grid.Column="0" Grid.Row="3" Text="{Binding Local[geoip_city]}"
-                         Foreground="{DynamicResource SemiColorText2}" Margin="0,6"/>
-              <TextBlock Grid.Column="1" Grid.Row="3" Text="{Binding City}"
-                         FontWeight="SemiBold" Margin="0,6"/>
-
-              <TextBlock Grid.Column="0" Grid.Row="4" Text="{Binding Local[geoip_isp]}"
-                         Foreground="{DynamicResource SemiColorText2}" Margin="0,6"/>
-              <TextBlock Grid.Column="1" Grid.Row="4" Text="{Binding Isp}"
-                         FontWeight="SemiBold" Margin="0,6"/>
-
-              <TextBlock Grid.Column="0" Grid.Row="5" Text="{Binding Local[geoip_gps]}"
-                         Foreground="{DynamicResource SemiColorText2}" Margin="0,6"/>
-              <TextBlock Grid.Column="1" Grid.Row="5" Text="{Binding Coordinates}"
-                         FontWeight="SemiBold" Margin="0,6"/>
-
-              <TextBlock Grid.Column="0" Grid.Row="6" Text="{Binding Local[geoip_tz]}"
-                         Foreground="{DynamicResource SemiColorText2}" Margin="0,6"/>
-              <TextBlock Grid.Column="1" Grid.Row="6" Text="{Binding Timezone}"
-                         FontWeight="SemiBold" Margin="0,6"/>
-
-              <TextBlock Grid.Column="0" Grid.Row="7" Text="Bản đồ"
-                         Foreground="{DynamicResource SemiColorText2}" Margin="0,6"/>
-              <Button Grid.Column="1" Grid.Row="7"
-                       IsVisible="{Binding MapsUrl, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
-                       Command="{Binding OpenMapsCommand}" Classes="Link" Margin="0,6">
-                <TextBlock Text="Xem trên Google Maps"
-                           Foreground="{DynamicResource SemiColorPrimary}"/>
-              </Button>
-            </Grid>
-
-            <TextBlock Text="{Binding GeoIpStatus}" FontSize="12"
-                       Foreground="{DynamicResource SemiColorText2}"
-                       IsVisible="{Binding GeoIpStatus, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
-          </StackPanel>
-        </Border>
-
-      </StackPanel>
-    </ScrollViewer>
-  </Grid>
+        </ScrollViewer>
+    </Grid>
 </UserControl>

@@ -2,13 +2,20 @@ using System;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using ui_avalonia.Services;
+using Avalonia.Threading;
+using Avalonia.Media;
+using System.Linq;
 
 namespace ui_avalonia.ViewModels
 {
     public partial class MainWindowViewModel : ViewModelBase
     {
         [ObservableProperty]
-        private ViewModelBase _currentPage;
+        private ViewModelBase _currentPage = null!;
+
+        [ObservableProperty] private IBrush _globalStatusColor = Brush.Parse("#00FF87");
+        [ObservableProperty] private string _globalStatusText = "Kết nối sẵn sàng (Connected)";
+        [ObservableProperty] private string _globalActiveCardName = "N/A";
 
         public DashboardViewModel Dashboard { get; } = new();
         public IpChangerViewModel IpChanger { get; } = new();
@@ -18,6 +25,9 @@ namespace ui_avalonia.ViewModels
         public ToolsViewModel Tools { get; } = new();
         public HistorySettingsViewModel HistorySettings { get; } = new();
         public DnsBenchmarkViewModel DnsBenchmark { get; } = new();
+        public RouterManagerViewModel RouterManager { get; } = new();
+        public RouterSshViewModel RouterSsh { get; } = new();
+        public WifiManagerViewModel WifiManager { get; } = new();
 
         public Services.LocalizationService Local => Services.LocalizationService.Instance;
 
@@ -29,6 +39,9 @@ namespace ui_avalonia.ViewModels
         public bool IsSchedulerActive => CurrentPage == Scheduler;
         public bool IsToolsActive => CurrentPage == Tools;
         public bool IsHistorySettingsActive => CurrentPage == HistorySettings;
+        public bool IsRouterManagerActive => CurrentPage == RouterManager;
+        public bool IsRouterSshActive => CurrentPage == RouterSsh;
+        public bool IsWifiManagerActive => CurrentPage == WifiManager;
 
         partial void OnCurrentPageChanged(ViewModelBase value)
         {
@@ -40,11 +53,53 @@ namespace ui_avalonia.ViewModels
             OnPropertyChanged(nameof(IsSchedulerActive));
             OnPropertyChanged(nameof(IsToolsActive));
             OnPropertyChanged(nameof(IsHistorySettingsActive));
+            OnPropertyChanged(nameof(IsRouterManagerActive));
+            OnPropertyChanged(nameof(IsRouterSshActive));
+            OnPropertyChanged(nameof(IsWifiManagerActive));
         }
+
+        // Cached brushes
+        private static readonly IBrush BrushConnected = Brush.Parse("#00FF87");
+        private static readonly IBrush BrushLocal = Brush.Parse("#FFCC00");
+        private static readonly IBrush BrushDisconnected = Brush.Parse("#FF3B30");
 
         public MainWindowViewModel()
         {
             _currentPage = Dashboard;
+
+            // Đăng ký nhận sự kiện từ dịch vụ giám sát mạng nền
+            var monitor = ActiveNetworkMonitor.Instance;
+            monitor.StatusChanged += OnNetworkStatusChanged;
+
+            // Áp dụng trạng thái ban đầu đã được quét sẵn (đồng bộ, không race condition)
+            OnNetworkStatusChanged(monitor.LastStatus);
+
+            // Kích hoạt kiểm tra nền lần đầu (đảm bảo event fire cho consumer)
+            monitor.ForceRefreshAndNotify();
+        }
+
+        private void OnNetworkStatusChanged(NetworkStatusInfo info)
+        {
+            // Marshal về UI thread để cập nhật giao diện
+            Dispatcher.UIThread.Post(() =>
+            {
+                GlobalActiveCardName = info.CardName;
+                switch (info.Status)
+                {
+                    case NetworkConnectionStatus.Connected:
+                        GlobalStatusColor = BrushConnected;
+                        GlobalStatusText = "Kết nối sẵn sàng (Connected)";
+                        break;
+                    case NetworkConnectionStatus.Local:
+                        GlobalStatusColor = BrushLocal;
+                        GlobalStatusText = "Mạng nội bộ (Local)";
+                        break;
+                    default:
+                        GlobalStatusColor = BrushDisconnected;
+                        GlobalStatusText = "Mất kết nối (Disconnected)";
+                        break;
+                }
+            });
         }
 
         [RelayCommand]
@@ -67,6 +122,9 @@ namespace ui_avalonia.ViewModels
                 "Tools" => Tools,
                 "HistorySettings" => HistorySettings,
                 "DnsBenchmark" => DnsBenchmark,
+                "RouterManager" => RouterManager,
+                "RouterSsh" => RouterSsh,
+                "WifiManager" => WifiManager,
                 _ => Dashboard
             };
 
@@ -80,6 +138,9 @@ namespace ui_avalonia.ViewModels
                 ProfileManager.RefreshProfiles();
             }
             else if (CurrentPage == HistorySettings) HistorySettings.RefreshLogs();
+            else if (CurrentPage == DnsBenchmark) DnsBenchmark.RefreshInterfaces();
+            else if (CurrentPage == RouterManager) RouterManager.TestRouterConnectionAsync();
+            else if (CurrentPage == WifiManager) WifiManager.RefreshCards();
             else if (CurrentPage == Tools)
             {
                 if (Tools.AvailableServers.Count == 0)

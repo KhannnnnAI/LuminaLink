@@ -1,90 +1,216 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-             xmlns:vm="using:ui_avalonia.ViewModels"
              xmlns:ic="using:FluentIcons.Avalonia"
-             mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="550"
+             xmlns:vm="using:ui_avalonia.ViewModels"
+             xmlns:models="using:ui_avalonia.Models"
              x:Class="ui_avalonia.Views.DnsManagerView"
-             x:DataType="vm:DnsManagerViewModel">
+             x:DataType="vm:DnsManagerViewModel"
+             Background="Transparent">
 
-  <Grid RowDefinitions="Auto, Auto, *, Auto" Margin="24,24,24,24" ClipToBounds="True">
-    <!-- Tiêu đề -->
-    <StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="10" Margin="0,0,0,15">
-      <ic:SymbolIcon Symbol="Shield" FontSize="24" Foreground="{DynamicResource SemiColorPrimary}" VerticalAlignment="Center"/>
-      <TextBlock Text="{Binding Local[menu_dns]}" Theme="{StaticResource TitleTextBlock}" FontWeight="Bold" FontSize="24" VerticalAlignment="Center"/>
-    </StackPanel>
+    <UserControl.Styles>
+        <!-- Style cho ComboBox (Tech Select) -->
+        <Style Selector="ComboBox.TechSelect">
+            <Setter Property="Background" Value="{DynamicResource InputBackground}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource InputBorder}"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimary}"/>
+            <Setter Property="CornerRadius" Value="12"/>
+            <Setter Property="Padding" Value="16,10"/>
+            <Setter Property="Height" Value="42"/>
+        </Style>
 
-    <!-- Thanh cấu hình chọn Card và bộ lọc -->
-    <Border Grid.Row="1" CornerRadius="8" Background="{DynamicResource SemiColorBackground2}" BorderBrush="{DynamicResource SemiColorBorder}" BorderThickness="1" Padding="15" Margin="0,0,0,15">
-      <Grid ColumnDefinitions="*, 20, *, 20, Auto">
-        <!-- Chọn Card mạng -->
-        <StackPanel Grid.Column="0" Spacing="5">
-          <TextBlock Text="{Binding Local[iface_select]}" FontSize="11" Foreground="{DynamicResource SemiColorText2}"/>
-          <ComboBox ItemsSource="{Binding NetworkCards}" SelectedItem="{Binding SelectedCard}" HorizontalAlignment="Stretch">
-            <ComboBox.ItemTemplate>
-              <DataTemplate>
-                <TextBlock Text="{Binding DisplayName}" />
-              </DataTemplate>
-            </ComboBox.ItemTemplate>
-          </ComboBox>
+        <!-- Style cho Nút phụ (Ghost Button) -->
+        <Style Selector="Button.BtnOutline">
+            <Setter Property="Background" Value="{DynamicResource InputBackground}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource InputBorder}"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimary}"/>
+            <Setter Property="CornerRadius" Value="12"/>
+            <Setter Property="Padding" Value="24,10"/>
+            <Setter Property="FontWeight" Value="Medium"/>
+            <Setter Property="Transitions">
+                <Transitions>
+                    <BrushTransition Property="BorderBrush" Duration="0:0:0.2"/>
+                    <BrushTransition Property="Foreground" Duration="0:0:0.2"/>
+                </Transitions>
+            </Setter>
+        </Style>
+        <Style Selector="Button.BtnOutline:pointerover /template/ ContentPresenter">
+            <Setter Property="BorderBrush" Value="{DynamicResource SemiColorWarning}"/>
+            <Setter Property="Foreground" Value="{DynamicResource SemiColorWarning}"/>
+        </Style>
+
+        <!-- ================= STYLE CHO BẢNG DỮ LIỆU (LISTBOX) ================= -->
+        <Style Selector="ListBox.DataTable">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled"/>
+            <Setter Property="BorderThickness" Value="0"/>
+        </Style>
+
+        <!-- Tùy chỉnh dòng (Row) trong Bảng -->
+        <Style Selector="ListBoxItem">
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="Margin" Value="0"/>
+            <Setter Property="BorderThickness" Value="3,0,0,0"/>
+            <Setter Property="BorderBrush" Value="Transparent"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Transitions">
+                <Transitions>
+                    <BrushTransition Property="Background" Duration="0:0:0.15"/>
+                    <BrushTransition Property="BorderBrush" Duration="0:0:0.15"/>
+                </Transitions>
+            </Setter>
+        </Style>
+        
+        <!-- Hiệu ứng Hover dòng -->
+        <Style Selector="ListBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource SemiColorBackground1}"/>
+        </Style>
+
+        <!-- Hiệu ứng Khi Chọn dòng (Selected) -->
+        <Style Selector="ListBoxItem:selected">
+            <Setter Property="BorderBrush" Value="{DynamicResource CyanAccent}"/>
+        </Style>
+        <Style Selector="ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource SemiColorBackground1}"/>
+        </Style>
+        
+        <!-- Tắt màu nền mặc định khó chịu của Avalonia khi Focus -->
+        <Style Selector="ListBoxItem:focus /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="Transparent"/>
+        </Style>
+        <Style Selector="ListBoxItem:selected:focus /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource SemiColorBackground1}"/>
+        </Style>
+    </UserControl.Styles>
+
+    <Grid>
+        <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Width="950" Margin="24">
+            
+            <!-- HEADER -->
+            <StackPanel Orientation="Horizontal" Spacing="16" Margin="0,0,0,32">
+                <Border Width="48" Height="48" CornerRadius="12" Background="{DynamicResource CardBackground}" BorderBrush="{DynamicResource CardBorder}" BorderThickness="1">
+                    <ic:SymbolIcon Symbol="Shield" Foreground="{DynamicResource TextPrimary}" FontSize="24" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                </Border>
+                <StackPanel VerticalAlignment="Center">
+                    <TextBlock Text="{Binding Local[menu_dns]}" FontSize="24" FontWeight="Bold" Foreground="{DynamicResource TextPrimary}" LetterSpacing="-0.5"/>
+                    <TextBlock Text="Chọn máy chủ phân giải tên miền để tăng tốc độ và bảo mật mạng." Foreground="{DynamicResource TextMuted}" FontSize="14" Margin="0,4,0,0"/>
+                </StackPanel>
+            </StackPanel>
+
+            <!-- ================= KHỐI ĐIỀU KHIỂN (TOP BAR) ================= -->
+            <Border Background="{DynamicResource CardBackground}" BorderBrush="{DynamicResource CardBorder}" BorderThickness="1,1,1,0" CornerRadius="16,16,0,0" Padding="24">
+                <Grid ColumnDefinitions="*, Auto">
+                    
+                    <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="24">
+                        <!-- Chọn Card Mạng -->
+                        <StackPanel Width="320">
+                            <TextBlock Text="{Binding Local[iface_select]}" FontSize="12" FontWeight="Bold" Foreground="{DynamicResource TextMuted}" LetterSpacing="1" Margin="0,0,0,8"/>
+                            <ComboBox Classes="TechSelect" ItemsSource="{Binding NetworkCards}" SelectedItem="{Binding SelectedCard}" HorizontalAlignment="Stretch">
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate x:DataType="models:NetworkCard">
+                                        <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                                            <ic:SymbolIcon Symbol="{Binding CardIcon}" FontSize="15" VerticalAlignment="Center"/>
+                                            <Ellipse Width="8" Height="8" Fill="{Binding StatusColor}" VerticalAlignment="Center"/>
+                                            <TextBlock Text="{Binding Name}" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                            <TextBlock Text="{Binding IpAddress, StringFormat='({0})'}" Foreground="{DynamicResource TextPrimary}" VerticalAlignment="Center"/>
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                            </ComboBox>
+                        </StackPanel>
+
+                        <!-- Bộ lọc nhóm DNS -->
+                        <StackPanel Width="250">
+                            <TextBlock Text="{Binding Local[dns_filter]}" FontSize="12" FontWeight="Bold" Foreground="{DynamicResource TextMuted}" LetterSpacing="1" Margin="0,0,0,8"/>
+                            <ComboBox Classes="TechSelect" ItemsSource="{Binding Categories}" SelectedItem="{Binding SelectedCategory}" HorizontalAlignment="Stretch" />
+                        </StackPanel>
+                    </StackPanel>
+
+                    <!-- Nút DNS Tự động -->
+                    <Button Grid.Column="1" Command="{Binding RestoreDefaultDnsCommand}" Classes="BtnOutline" VerticalAlignment="Bottom" IsEnabled="{Binding !IsBusy}">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <ic:SymbolIcon Symbol="ArrowClockwise" FontSize="18"/>
+                            <TextBlock Text="{Binding Local[dns_auto_btn]}" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
+                </Grid>
+            </Border>
+
+            <!-- ================= BẢNG DỮ LIỆU DNS (DATA TABLE) ================= -->
+            <Border Background="{DynamicResource CardBackground}" BorderBrush="{DynamicResource CardBorder}" BorderThickness="1" CornerRadius="0,0,16,16" ClipToBounds="True">
+                <Grid RowDefinitions="Auto, *, Auto">
+                    
+                    <!-- Tiêu đề bảng (Header) -->
+                    <Border Grid.Row="0" Background="{DynamicResource InputBackground}" BorderBrush="{DynamicResource CardBorder}" BorderThickness="0,0,0,1" Padding="24,16">
+                        <Grid ColumnDefinitions="3*, 2*, 2*, 1.5*, 1.5*">
+                            <TextBlock Grid.Column="0" Text="{Binding Local[dns_col_provider]}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextMuted}"/>
+                            <TextBlock Grid.Column="1" Text="{Binding Local[dns_primary]}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextMuted}"/>
+                            <TextBlock Grid.Column="2" Text="{Binding Local[dns_secondary]}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextMuted}"/>
+                            <TextBlock Grid.Column="3" Text="{Binding Local[dns_col_category]}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextMuted}"/>
+                            <TextBlock Grid.Column="4" Text="{Binding Local[dns_col_status]}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextMuted}" HorizontalAlignment="Center"/>
+                        </Grid>
+                    </Border>
+
+                    <!-- Danh sách dữ liệu (ListBox) -->
+                    <ListBox Grid.Row="1" Classes="DataTable" ItemsSource="{Binding DnsRecords}" SelectedItem="{Binding SelectedDns}" Height="350">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate x:DataType="models:DnsRecord">
+                                <Border BorderBrush="{DynamicResource CardBorder}" BorderThickness="0,0,0,1" Padding="21,14">
+                                    <Grid ColumnDefinitions="3*, 2*, 2*, 1.5*, 1.5*">
+                                        <!-- Cột 1: Tên -->
+                                        <TextBlock Grid.Column="0" Text="{Binding Name}" ToolTip.Tip="{Binding Name}" TextTrimming="CharacterEllipsis" Margin="0,0,10,0" Foreground="{DynamicResource TextPrimary}" FontWeight="Medium" VerticalAlignment="Center" FontSize="14"/>
+                                        
+                                        <!-- Cột 2 & 3: IP -->
+                                        <TextBlock Grid.Column="1" Text="{Binding Primary}" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center" FontSize="14"/>
+                                        <TextBlock Grid.Column="2" Text="{Binding Secondary}" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center" FontSize="14"/>
+                                        
+                                        <!-- Cột 4: Danh mục -->
+                                        <TextBlock Grid.Column="3" Text="{Binding Section}" Foreground="{DynamicResource TextMuted}" VerticalAlignment="Center" FontSize="14"/>
+                                        
+                                        <!-- Cột 5: Trạng thái (Pill Badge) -->
+                                        <Border Grid.Column="4" Background="{DynamicResource InputBackground}" CornerRadius="10" Padding="10,4" HorizontalAlignment="Center" VerticalAlignment="Center" BorderBrush="{DynamicResource CardBorder}" BorderThickness="1">
+                                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                                <Ellipse Width="6" Height="6" Fill="{Binding ActiveColor}" VerticalAlignment="Center"/>
+                                                <TextBlock Text="{Binding ActiveText}" Foreground="{Binding ActiveColor}" FontSize="12" FontWeight="Medium" VerticalAlignment="Center"/>
+                                            </StackPanel>
+                                        </Border>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+
+                    <!-- FOOTER HÀNH ĐỘNG -->
+                    <Border Grid.Row="2" Background="{DynamicResource CardBackground}" BorderBrush="{DynamicResource CardBorder}" BorderThickness="0,1,0,0" Padding="24,20">
+                        <Grid ColumnDefinitions="Auto, *">
+                            <Button Grid.Column="0" Command="{Binding ApplyDnsCommand}" IsEnabled="{Binding !IsBusy}" Background="Transparent" BorderBrush="{DynamicResource CardBorder}" BorderThickness="1" CornerRadius="12" Padding="32,12">
+                                <Button.Styles>
+                                    <Style Selector="Button:pointerover /template/ ContentPresenter">
+                                        <Setter Property="BorderBrush" Value="{DynamicResource CyanAccent}"/>
+                                        <Setter Property="Background" Value="{DynamicResource SemiColorBackground1}"/>
+                                    </Style>
+                                </Button.Styles>
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <ic:SymbolIcon Symbol="Checkmark" Foreground="{DynamicResource CyanAccent}" FontSize="20" VerticalAlignment="Center"/>
+                                    <TextBlock Text="{Binding Local[dns_apply_btn]}" Foreground="{DynamicResource TextPrimary}" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Button>
+                            
+                            <!-- Thông báo trạng thái -->
+                            <Border Grid.Column="1" Margin="15,0,0,0" CornerRadius="12" IsVisible="{Binding StatusMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" 
+                                    Background="{Binding StatusBackground}" 
+                                    BorderBrush="{Binding StatusBorder}" 
+                                    BorderThickness="1" Padding="16,10" HorizontalAlignment="Left">
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <TextBlock Text="{Binding StatusIcon}" Foreground="{Binding StatusIconColor}" VerticalAlignment="Center"/>
+                                    <TextBlock Text="{Binding StatusMessage}" Foreground="{DynamicResource TextPrimary}" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+                    </Border>
+                    
+                </Grid>
+            </Border>
+            
         </StackPanel>
-
-        <!-- Bộ lọc nhóm DNS -->
-        <StackPanel Grid.Column="2" Spacing="5">
-          <TextBlock Text="Bộ lọc nhóm DNS" FontSize="11" Foreground="{DynamicResource SemiColorText2}"/>
-          <ComboBox ItemsSource="{Binding Categories}" SelectedItem="{Binding SelectedCategory}" HorizontalAlignment="Stretch" />
-        </StackPanel>
-
-        <!-- Nút khôi phục DHCP DNS -->
-        <Button Grid.Column="4" Command="{Binding RestoreDefaultDnsCommand}" VerticalAlignment="Bottom" Classes="Warning" IsEnabled="{Binding !IsBusy}">
-          <StackPanel Orientation="Horizontal" Spacing="6">
-            <ic:SymbolIcon Symbol="ArrowClockwise" FontSize="14" VerticalAlignment="Center"/>
-            <TextBlock Text="DNS tự động" VerticalAlignment="Center"/>
-          </StackPanel>
-        </Button>
-      </Grid>
-    </Border>
-
-    <!-- Bảng danh sách DNS -->
-    <Border Grid.Row="2" CornerRadius="8" Background="{DynamicResource SemiColorBackground2}" BorderBrush="{DynamicResource SemiColorBorder}" BorderThickness="1" Padding="1">
-      <DataGrid ItemsSource="{Binding DnsRecords}" SelectedItem="{Binding SelectedDns}" AutoGenerateColumns="False" IsReadOnly="True" GridLinesVisibility="All">
-        <DataGrid.Columns>
-          <DataGridTextColumn Header="Tên DNS / Nhà cung cấp" Binding="{Binding Name}" Width="2*" />
-          <DataGridTextColumn Header="DNS Server chính" Binding="{Binding Primary}" Width="1.5*" />
-          <DataGridTextColumn Header="DNS Server phụ" Binding="{Binding Secondary}" Width="1.5*" />
-          <DataGridTextColumn Header="Nhóm danh mục" Binding="{Binding Section}" Width="1.2*" />
-          <DataGridTemplateColumn Header="Trạng thái" Width="1*">
-            <DataGridTemplateColumn.CellTemplate>
-              <DataTemplate>
-                <TextBlock Text="{Binding ActiveText}" VerticalAlignment="Center" HorizontalAlignment="Center" FontWeight="SemiBold" 
-                           Foreground="{Binding ActiveColor}" Margin="10,0,0,0"/>
-              </DataTemplate>
-            </DataGridTemplateColumn.CellTemplate>
-          </DataGridTemplateColumn>
-        </DataGrid.Columns>
-      </DataGrid>
-    </Border>
-
-    <!-- Hàng dưới cùng: Nút áp dụng và thông báo trạng thái -->
-    <Grid Grid.Row="3" ColumnDefinitions="Auto, *" Margin="0,15,0,0">
-      <Button Grid.Column="0" Command="{Binding ApplyDnsCommand}" Classes="Primary" IsEnabled="{Binding !IsBusy}" Width="150" Height="40">
-        <StackPanel Orientation="Horizontal" Spacing="8">
-          <ic:SymbolIcon Symbol="Checkmark" FontSize="14" VerticalAlignment="Center"/>
-          <TextBlock Text="Áp dụng DNS" VerticalAlignment="Center"/>
-        </StackPanel>
-      </Button>
-
-      <!-- Thông báo -->
-      <Border Grid.Column="1" Margin="15,0,0,0" CornerRadius="6" IsVisible="{Binding StatusMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" 
-              Background="{Binding StatusBackground}" 
-              BorderBrush="{Binding StatusBorder}" 
-              BorderThickness="1" Padding="10">
-        <Grid ColumnDefinitions="Auto, *">
-          <TextBlock Grid.Column="0" Text="{Binding StatusIcon}" Foreground="{Binding StatusIconColor}" Margin="0,0,8,0" VerticalAlignment="Center"/>
-          <TextBlock Grid.Column="1" Text="{Binding StatusMessage}" VerticalAlignment="Center"/>
-        </Grid>
-      </Border>
     </Grid>
-  </Grid>
 </UserControl>

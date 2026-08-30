@@ -5,171 +5,550 @@
              xmlns:vm="using:ui_avalonia.ViewModels"
              xmlns:models="using:ui_avalonia.Models"
              xmlns:ic="using:FluentIcons.Avalonia"
-             mc:Ignorable="d" d:DesignWidth="900" d:DesignHeight="600"
+             mc:Ignorable="d" d:DesignWidth="1100" d:DesignHeight="750"
              x:Class="ui_avalonia.Views.ProfileManagerView"
-             x:DataType="vm:ProfileManagerViewModel">
+             x:DataType="vm:ProfileManagerViewModel"
+             Background="Transparent"
+             FontFamily="avares://ui_avalonia/Assets/Inter#Inter">
 
-  <Grid RowDefinitions="Auto, *, Auto" Margin="24,24,24,24" ClipToBounds="True">
-    
-    <!-- Tiêu đề + Nút chức năng Export/Import -->
-    <Grid Grid.Row="0" ColumnDefinitions="*, Auto" Margin="0,0,0,15">
-      <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="10">
-        <ic:SymbolIcon Symbol="Folder" FontSize="24" Foreground="{DynamicResource SemiColorPrimary}" VerticalAlignment="Center"/>
-        <TextBlock Text="{Binding Local[profile_list]}" Theme="{StaticResource TitleTextBlock}" FontWeight="Bold" FontSize="24" VerticalAlignment="Center"/>
+  <UserControl.Styles>
+    <Style Selector="Button.BtnAction">
+      <Setter Property="Background" Value="#0Dffffff"/>
+      <Setter Property="BorderBrush" Value="#1Affffff"/>
+      <Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="Foreground" Value="{DynamicResource TextSecondary}"/>
+      <Setter Property="CornerRadius" Value="8"/>
+      <Setter Property="Padding" Value="14,8"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Transitions">
+        <Transitions>
+          <BrushTransition Property="Background" Duration="0:0:0.2"/>
+          <BrushTransition Property="BorderBrush" Duration="0:0:0.2"/>
+        </Transitions>
+      </Setter>
+    </Style>
+    <Style Selector="Button.BtnAction:pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="#1Affffff"/>
+      <Setter Property="BorderBrush" Value="#33ffffff"/>
+    </Style>
+
+    <Style Selector="Button.BtnPrimary">
+      <Setter Property="Background" Value="#1A00d2ff"/>
+      <Setter Property="BorderBrush" Value="#6600d2ff"/>
+      <Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="Foreground" Value="{DynamicResource CyanAccent}"/>
+      <Setter Property="CornerRadius" Value="8"/>
+      <Setter Property="Padding" Value="0,12"/>
+      <Setter Property="Cursor" Value="Hand"/>
+    </Style>
+    <Style Selector="Button.BtnPrimary:pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="#3300d2ff"/>
+    </Style>
+
+    <Style Selector="Button.BtnDanger">
+      <Setter Property="Background" Value="#1AFF3B30"/>
+      <Setter Property="BorderBrush" Value="#66FF3B30"/>
+      <Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="Foreground" Value="#FF3B30"/>
+      <Setter Property="CornerRadius" Value="8"/>
+      <Setter Property="Padding" Value="14,8"/>
+      <Setter Property="Cursor" Value="Hand"/>
+    </Style>
+    <Style Selector="Button.BtnDanger:pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="#33FF3B30"/>
+    </Style>
+
+    <Style Selector="TextBox.AuraInput">
+      <Setter Property="Background" Value="{DynamicResource InputBackground}"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource InputBorder}"/>
+      <Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="Foreground" Value="{DynamicResource TextPrimary}"/>
+      <Setter Property="CornerRadius" Value="6"/>
+      <Setter Property="Padding" Value="12,10"/>
+      <Setter Property="FontSize" Value="13"/>
+    </Style>
+    <Style Selector="TextBox.AuraInput:focus /template/ Border#PART_BorderElement">
+      <Setter Property="BorderBrush" Value="{DynamicResource CyanAccent}"/>
+    </Style>
+
+    <Style Selector="Button.IconBtn">
+      <Setter Property="Background" Value="Transparent"/>
+      <Setter Property="Foreground" Value="{DynamicResource TextSecondary}"/>
+      <Setter Property="Padding" Value="6"/>
+      <Setter Property="CornerRadius" Value="6"/>
+      <Setter Property="Cursor" Value="Hand"/>
+    </Style>
+    <Style Selector="Button.IconBtn:pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="#1Affffff"/>
+    </Style>
+
+    <Style Selector="Border.ProfileCard">
+      <Setter Property="Background" Value="{DynamicResource CardBackground}"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource CardBorder}"/>
+      <Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="CornerRadius" Value="12"/>
+      <Setter Property="Padding" Value="16"/>
+      <Setter Property="Margin" Value="0,0,0,12"/>
+      <Setter Property="Transitions">
+        <Transitions>
+          <BrushTransition Property="BorderBrush" Duration="0:0:0.2"/>
+          <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.2"/>
+        </Transitions>
+      </Setter>
+    </Style>
+    <Style Selector="Border.ProfileCard:pointerover">
+      <Setter Property="BorderBrush" Value="{DynamicResource CyanAccent}"/>
+    </Style>
+
+    <Style Selector="TextBlock.SectionLabel">
+      <Setter Property="FontSize" Value="10"/>
+      <Setter Property="FontWeight" Value="Bold"/>
+      <Setter Property="Foreground" Value="{DynamicResource TextMuted}"/>
+      <Setter Property="LetterSpacing" Value="1"/>
+    </Style>
+  </UserControl.Styles>
+
+  <Panel>
+    <Grid RowDefinitions="Auto, *, Auto" Margin="24" ClipToBounds="True">
+
+    <!-- HEADER -->
+    <Grid Grid.Row="0" ColumnDefinitions="Auto, *, Auto" Margin="0,0,0,20">
+      <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="14">
+        <Border Width="44" Height="44" CornerRadius="12" Background="{DynamicResource CardBackground}" BorderBrush="{DynamicResource CardBorder}" BorderThickness="1">
+          <ic:SymbolIcon Symbol="Folder" FontSize="22" Foreground="{DynamicResource CyanAccent}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+        </Border>
+        <StackPanel VerticalAlignment="Center">
+          <TextBlock Text="{Binding Local[profile_list]}" FontSize="22" FontWeight="Bold" Foreground="{DynamicResource TextPrimary}"/>
+          <TextBlock Text="Lưu trữ, bảo mật và chuyển đổi nhanh các cấu hình mạng" FontSize="12" Foreground="{DynamicResource TextSecondary}"/>
+        </StackPanel>
       </StackPanel>
-      <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10">
-        <Button Command="{Binding ImportProfilesCommand}" ToolTip.Tip="Nhập profiles từ file profiles_export.json">
+      <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+        <Button Classes="BtnDanger" Command="{Binding RestoreSnapshotCommand}" IsVisible="{Binding HasSnapshot}" ToolTip.Tip="Khôi phục cấu hình trước đó">
           <StackPanel Orientation="Horizontal" Spacing="6">
-            <ic:SymbolIcon Symbol="ArrowDownload" FontSize="14" VerticalAlignment="Center"/>
-            <TextBlock Text="{Binding Local[profile_import]}" VerticalAlignment="Center"/>
+            <ic:SymbolIcon Symbol="ArrowUndo" FontSize="14" VerticalAlignment="Center"/>
+            <TextBlock Text="Khôi Phục" FontSize="12" FontWeight="Medium" VerticalAlignment="Center"/>
           </StackPanel>
         </Button>
-        
-        <Button Command="{Binding ExportProfilesCommand}" ToolTip.Tip="Xuất profiles ra file profiles_export.json">
+        <Button Classes="BtnAction" Command="{Binding ImportProfilesCommand}">
+          <StackPanel Orientation="Horizontal" Spacing="6">
+            <ic:SymbolIcon Symbol="ArrowDownload" FontSize="14" VerticalAlignment="Center"/>
+            <TextBlock Text="{Binding Local[profile_import]}" FontSize="12" FontWeight="Medium" VerticalAlignment="Center"/>
+          </StackPanel>
+        </Button>
+        <Button Classes="BtnAction" Command="{Binding ExportProfilesCommand}">
           <StackPanel Orientation="Horizontal" Spacing="6">
             <ic:SymbolIcon Symbol="ArrowUpload" FontSize="14" VerticalAlignment="Center"/>
-            <TextBlock Text="{Binding Local[profile_export]}" VerticalAlignment="Center"/>
+            <TextBlock Text="{Binding Local[profile_export]}" FontSize="12" FontWeight="Medium" VerticalAlignment="Center"/>
           </StackPanel>
         </Button>
       </StackPanel>
     </Grid>
 
-    <!-- Khu vực nội dung chính chia 2 cột -->
-    <Grid Grid.Row="1" ColumnDefinitions="2*, 20, 1.2*">
-      
-      <!-- Cột 1: Danh sách Profile dạng Card (ScrollViewer) -->
-      <ScrollViewer Grid.Column="0" VerticalScrollBarVisibility="Auto">
-        <ItemsControl ItemsSource="{Binding Profiles}">
-          <ItemsControl.ItemsPanel>
-            <ItemsPanelTemplate>
-              <WrapPanel Orientation="Horizontal" ItemWidth="280" ItemHeight="230" Margin="0,0,-10,-10"/>
-            </ItemsPanelTemplate>
-          </ItemsControl.ItemsPanel>
-          <ItemsControl.ItemTemplate>
-            <DataTemplate DataType="models:IPProfile">
-              <Border CornerRadius="8" Background="{DynamicResource SemiColorBackground2}" BorderBrush="{DynamicResource SemiColorBorder}" BorderThickness="1" Margin="0,0,10,10" Padding="15">
-                <Grid RowDefinitions="*, Auto">
-                  <StackPanel Grid.Row="0" Spacing="6">
-                    <!-- Tên Profile -->
-                    <TextBlock Text="{Binding ProfileName}" FontWeight="Bold" FontSize="16" Foreground="{DynamicResource SemiColorPrimary}" TextTrimming="CharacterEllipsis"/>
-                    <TextBlock Text="{Binding Interface}" FontSize="11" Foreground="{DynamicResource SemiColorText2}" TextTrimming="CharacterEllipsis"/>
-                    
-                    <Separator Height="1" Background="{DynamicResource SemiColorBorder}" Margin="0,4"/>
-                    
-                    <Grid ColumnDefinitions="50, *" Margin="0,2">
-                      <TextBlock Grid.Column="0" Text="IP:" FontSize="12" Foreground="{DynamicResource SemiColorText2}"/>
-                      <TextBlock Grid.Column="1" Text="{Binding Ip}" FontSize="12" FontWeight="SemiBold"/>
-                    </Grid>
-                    
-                    <Grid ColumnDefinitions="50, *" Margin="0,2">
-                      <TextBlock Grid.Column="0" Text="Subnet:" FontSize="12" Foreground="{DynamicResource SemiColorText2}"/>
-                      <TextBlock Grid.Column="1" Text="{Binding Subnet}" FontSize="12" FontWeight="SemiBold"/>
-                    </Grid>
+    <!-- MAIN CONTENT -->
+    <Grid Grid.Row="1" ColumnDefinitions="6*, 4*">
 
-                    <Grid ColumnDefinitions="50, *" Margin="0,2">
-                      <TextBlock Grid.Column="0" Text="Gate:" FontSize="12" Foreground="{DynamicResource SemiColorText2}"/>
-                      <TextBlock Grid.Column="1" Text="{Binding Gateway}" FontSize="12" FontWeight="SemiBold"/>
-                    </Grid>
-                  </StackPanel>
-                  
-                  <!-- Nút thao tác -->
-                  <Grid Grid.Row="1" ColumnDefinitions="*, 8, Auto" Margin="0,10,0,0">
-                    <Button Grid.Column="0" Command="{Binding $parent[UserControl].((vm:ProfileManagerViewModel)DataContext).ApplyProfileCommand}" CommandParameter="{Binding}" Classes="Primary" HorizontalAlignment="Stretch">
-                      <StackPanel Orientation="Horizontal" Spacing="4" HorizontalAlignment="Center">
-                        <ic:SymbolIcon Symbol="Checkmark" FontSize="12" VerticalAlignment="Center"/>
-                        <TextBlock Text="Áp dụng" FontSize="11" VerticalAlignment="Center"/>
-                      </StackPanel>
-                    </Button>
-                    <Button Grid.Column="2" Command="{Binding $parent[UserControl].((vm:ProfileManagerViewModel)DataContext).DeleteProfileCommand}" CommandParameter="{Binding}" Classes="Danger" Width="32" Padding="0">
-                      <ic:SymbolIcon Symbol="Delete" FontSize="14" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+      <!-- LEFT: PROFILE LIST -->
+      <Border Grid.Column="0" Background="{DynamicResource CardBackground}" BorderBrush="{DynamicResource CardBorder}" BorderThickness="1" CornerRadius="12" Margin="0,0,16,0" ClipToBounds="True">
+        <Grid RowDefinitions="Auto, *">
+          <Border Grid.Row="0" BorderBrush="{DynamicResource CardBorder}" BorderThickness="0,0,0,1" Padding="14">
+            <Grid ColumnDefinitions="*, Auto">
+              <TextBox Grid.Column="0" Classes="AuraInput" PlaceholderText="Tìm kiếm profile..." Text="{Binding SearchText}" Margin="0,0,10,0"/>
+              <Button Grid.Column="1" Classes="IconBtn" Width="38" Height="38">
+                <ic:SymbolIcon Symbol="Search" FontSize="16" Foreground="{DynamicResource TextMuted}"/>
+              </Button>
+            </Grid>
+          </Border>
+          <ScrollViewer Grid.Row="1" Padding="14">
+            <ItemsControl ItemsSource="{Binding FilteredProfiles}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate DataType="models:IPProfile">
+                  <Border Classes="ProfileCard">
+                    <StackPanel Spacing="14">
+                      <Grid ColumnDefinitions="Auto, *, Auto">
+                        <Border Grid.Column="0" Width="38" Height="38" CornerRadius="19" Background="#1e2430" BorderBrush="{DynamicResource CardBorder}" BorderThickness="1" Margin="0,0,12,0">
+                          <ic:SymbolIcon Symbol="{Binding IconSymbol}" FontSize="18" Foreground="{DynamicResource CyanAccent}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                          <StackPanel Orientation="Horizontal" Spacing="8">
+                            <TextBlock Text="{Binding ProfileName}" FontSize="14" FontWeight="Bold" Foreground="{DynamicResource TextPrimary}"/>
+                            <Border Background="#3300d2ff" CornerRadius="4" Padding="6,2" IsVisible="{Binding IsActive}">
+                              <TextBlock Text="Active" FontSize="9" FontWeight="Bold" Foreground="{DynamicResource CyanAccent}"/>
+                            </Border>
+                            <Border Background="#1AFFCC00" CornerRadius="4" Padding="6,2" IsVisible="{Binding IsAutoSwitchEnabled}">
+                              <StackPanel Orientation="Horizontal" Spacing="3">
+                                <ic:SymbolIcon Symbol="Flash" FontSize="9" Foreground="#FFCC00"/>
+                                <TextBlock Text="Auto" FontSize="9" FontWeight="Bold" Foreground="#FFCC00"/>
+                              </StackPanel>
+                            </Border>
+                          </StackPanel>
+                          <TextBlock Text="{Binding Note}" FontSize="11" Foreground="{DynamicResource TextMuted}" TextTrimming="CharacterEllipsis" MaxLines="1" Margin="0,2,0,0"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="4" VerticalAlignment="Top">
+                          <Button Classes="IconBtn" Command="{Binding $parent[UserControl].((vm:ProfileManagerViewModel)DataContext).GenerateQrCodeCommand}" CommandParameter="{Binding}" ToolTip.Tip="QR Code">
+                            <ic:SymbolIcon Symbol="QrCode" FontSize="14"/>
+                          </Button>
+                          <Button Classes="IconBtn" Command="{Binding $parent[UserControl].((vm:ProfileManagerViewModel)DataContext).DeleteProfileCommand}" CommandParameter="{Binding}" ToolTip.Tip="Delete">
+                            <ic:SymbolIcon Symbol="Delete" FontSize="14"/>
+                          </Button>
+                        </StackPanel>
+                      </Grid>
+                      <Border Background="{DynamicResource InputBackground}" BorderBrush="{DynamicResource CardBorder}" BorderThickness="1" CornerRadius="8" Padding="12">
+                        <Grid ColumnDefinitions="*, *" RowDefinitions="Auto, Auto">
+                          <StackPanel Grid.Column="0" Grid.Row="0">
+                            <TextBlock Text="IP Address" FontSize="10" Foreground="{DynamicResource TextMuted}" Margin="0,0,0,3"/>
+                            <TextBlock Text="{Binding IpAddress}" FontSize="12" FontFamily="JetBrains Mono, monospace" Foreground="{DynamicResource TextPrimary}"/>
+                          </StackPanel>
+                          <StackPanel Grid.Column="1" Grid.Row="0">
+                            <TextBlock Text="DNS Server" FontSize="10" Foreground="{DynamicResource TextMuted}" Margin="0,0,0,3"/>
+                            <TextBlock Text="{Binding DnsServers}" FontSize="12" FontFamily="JetBrains Mono, monospace" Foreground="{DynamicResource TextPrimary}" TextTrimming="CharacterEllipsis"/>
+                          </StackPanel>
+                          <StackPanel Grid.Column="0" Grid.Row="1" Margin="0,8,0,0" IsVisible="{Binding Ipv6Address, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                            <TextBlock Text="IPv6" FontSize="10" Foreground="{DynamicResource TextMuted}" Margin="0,0,0,3"/>
+                            <TextBlock Text="{Binding Ipv6Address}" FontSize="11" FontFamily="JetBrains Mono, monospace" Foreground="{DynamicResource TextPrimary}" TextTrimming="CharacterEllipsis"/>
+                          </StackPanel>
+                        </Grid>
+                      </Border>
+                      <Grid ColumnDefinitions="*, Auto, Auto">
+                        <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                          <ic:SymbolIcon Symbol="{Binding InterfaceIcon}" FontSize="14" Foreground="{DynamicResource TextMuted}"/>
+                          <TextBlock Text="{Binding Interface}" FontSize="11" Foreground="{DynamicResource TextMuted}"/>
+                          <Border Background="#0Dffffff" CornerRadius="4" Padding="6,2" Margin="6,0,0,0">
+                            <TextBlock Text="{Binding CurrentPing}" FontSize="10" FontWeight="Bold" FontFamily="JetBrains Mono, monospace" Foreground="{DynamicResource TextSecondary}"/>
+                          </Border>
+                          <Border Background="#0Dffffff" CornerRadius="4" Padding="6,2" IsVisible="{Binding ShortcutKey, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                            <TextBlock Text="{Binding ShortcutKey}" FontSize="9" FontWeight="Bold" Foreground="{DynamicResource TextMuted}"/>
+                          </Border>
+                        </StackPanel>
+                        <Button Grid.Column="2" Classes="BtnPrimary" Padding="14,6" Command="{Binding $parent[UserControl].((vm:ProfileManagerViewModel)DataContext).ApplyProfileCommand}" CommandParameter="{Binding}">
+                          <StackPanel Orientation="Horizontal" Spacing="6">
+                            <ic:SymbolIcon Symbol="Checkmark" FontSize="13"/>
+                            <TextBlock Text="{Binding $parent[UserControl].DataContext.Local[profile_apply_btn]}" FontSize="11" FontWeight="Bold"/>
+                          </StackPanel>
+                        </Button>
+                      </Grid>
+                    </StackPanel>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </ScrollViewer>
+        </Grid>
+      </Border>
+
+      <!-- RIGHT: FORM -->
+      <Border Grid.Column="1" Background="{DynamicResource CardBackground}" BorderBrush="{DynamicResource CardBorder}" BorderThickness="1" CornerRadius="12" ClipToBounds="True">
+        <Grid RowDefinitions="Auto, Auto, *, Auto">
+          <Border Grid.Row="0" Height="2" HorizontalAlignment="Stretch" VerticalAlignment="Top" ZIndex="10">
+            <Border.Background>
+              <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,0%">
+                <GradientStop Offset="0" Color="Transparent"/>
+                <GradientStop Offset="0.5" Color="{DynamicResource CyanAccentColor}"/>
+                <GradientStop Offset="1" Color="Transparent"/>
+              </LinearGradientBrush>
+            </Border.Background>
+          </Border>
+          <Border Grid.Row="1" BorderBrush="{DynamicResource CardBorder}" BorderThickness="0,0,0,1" Padding="18,14">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <ic:SymbolIcon Symbol="Add" FontSize="18" Foreground="{DynamicResource CyanAccent}"/>
+              <TextBlock Text="{Binding Local[profile_create_title]}" FontSize="15" FontWeight="Bold" Foreground="{DynamicResource TextPrimary}"/>
+            </StackPanel>
+          </Border>
+
+          <ScrollViewer Grid.Row="2" Padding="18,16">
+            <StackPanel Spacing="20">
+
+              <!-- Basic Info -->
+              <StackPanel Spacing="14">
+                <StackPanel Spacing="5">
+                  <TextBlock Classes="SectionLabel" Text="TÊN PROFILE &amp; BIỂU TƯỢNG"/>
+                  <Grid ColumnDefinitions="*, Auto">
+                    <TextBox Grid.Column="0" Classes="AuraInput" Text="{Binding NewProfileName}" PlaceholderText="Ví dụ: PhongLamViec" Margin="0,0,10,0"/>
+                    <ComboBox Grid.Column="1" ItemsSource="{Binding IconOptions}" SelectedItem="{Binding SelectedIconItem}" Width="130"
+                              Background="{DynamicResource InputBackground}" BorderBrush="{DynamicResource InputBorder}" Foreground="{DynamicResource TextPrimary}" CornerRadius="6" Padding="10,8">
+                      <ComboBox.ItemTemplate>
+                        <DataTemplate x:DataType="vm:IconItem">
+                          <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                            <ic:SymbolIcon Symbol="{Binding Symbol}" FontSize="14" Foreground="{DynamicResource TextPrimary}"/>
+                            <TextBlock Text="{Binding Name}" FontSize="12" VerticalAlignment="Center"/>
+                          </StackPanel>
+                        </DataTemplate>
+                      </ComboBox.ItemTemplate>
+                    </ComboBox>
+                  </Grid>
+                </StackPanel>
+                <StackPanel Spacing="5">
+                  <TextBlock Classes="SectionLabel" Text="CHỌN GIAO TIẾP MẠNG"/>
+                  <Grid ColumnDefinitions="*, Auto">
+                    <ComboBox Grid.Column="0" ItemsSource="{Binding NetworkCards}" SelectedItem="{Binding SelectedCard}" HorizontalAlignment="Stretch"
+                              Background="{DynamicResource InputBackground}" BorderBrush="{DynamicResource InputBorder}" Foreground="{DynamicResource TextPrimary}" CornerRadius="6" Padding="10,8">
+                      <ComboBox.ItemTemplate>
+                        <DataTemplate x:DataType="models:NetworkCard">
+                          <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                            <ic:SymbolIcon Symbol="{Binding CardIcon}" FontSize="14" VerticalAlignment="Center"/>
+                            <Ellipse Width="7" Height="7" Fill="{Binding StatusColor}" VerticalAlignment="Center"/>
+                            <TextBlock Text="{Binding Name}" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                            <TextBlock Text="{Binding IpAddress, StringFormat='({0})'}" FontSize="11" Foreground="{DynamicResource CyanAccent}" VerticalAlignment="Center"/>
+                          </StackPanel>
+                        </DataTemplate>
+                      </ComboBox.ItemTemplate>
+                    </ComboBox>
+                    <Button Grid.Column="1" Classes="IconBtn" Command="{Binding RefreshCardsCommand}" Margin="6,0,0,0">
+                      <ic:SymbolIcon Symbol="ArrowClockwise" FontSize="16"/>
                     </Button>
                   </Grid>
+                </StackPanel>
+              </StackPanel>
+
+              <Border Height="1" Background="{DynamicResource CardBorder}"/>
+
+              <!-- Protocol Switch -->
+              <Border Background="{DynamicResource InputBackground}" CornerRadius="8" Padding="3">
+                <Grid ColumnDefinitions="*, *">
+                  <Button Grid.Column="0" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Padding="0,8" CornerRadius="6"
+                          Command="{Binding SetIpv4Command}" Cursor="Hand" Background="Transparent" Foreground="{DynamicResource TextMuted}">
+                    <StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Center">
+                      <ic:SymbolIcon Symbol="Globe" FontSize="14"/>
+                      <TextBlock Text="IPv4" FontSize="12" FontWeight="Bold"/>
+                    </StackPanel>
+                  </Button>
+                  <Border Grid.Column="0" Background="#1A00d2ff" CornerRadius="6" IsVisible="{Binding IsIpv4Selected}" IsHitTestVisible="False">
+                    <StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Center" VerticalAlignment="Center">
+                      <ic:SymbolIcon Symbol="Globe" FontSize="14" Foreground="{DynamicResource CyanAccent}"/>
+                      <TextBlock Text="IPv4" FontSize="12" FontWeight="Bold" Foreground="{DynamicResource CyanAccent}"/>
+                    </StackPanel>
+                  </Border>
+                  <Button Grid.Column="1" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Padding="0,8" CornerRadius="6"
+                          Command="{Binding SetIpv6Command}" Cursor="Hand" Background="Transparent" Foreground="{DynamicResource TextMuted}">
+                    <StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Center">
+                      <ic:SymbolIcon Symbol="Globe" FontSize="14"/>
+                      <TextBlock Text="IPv6" FontSize="12" FontWeight="Bold"/>
+                    </StackPanel>
+                  </Button>
+                  <Border Grid.Column="1" Background="#1A00d2ff" CornerRadius="6" IsVisible="{Binding IsIpv6Selected}" IsHitTestVisible="False">
+                    <StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Center" VerticalAlignment="Center">
+                      <ic:SymbolIcon Symbol="Globe" FontSize="14" Foreground="{DynamicResource CyanAccent}"/>
+                      <TextBlock Text="IPv6" FontSize="12" FontWeight="Bold" Foreground="{DynamicResource CyanAccent}"/>
+                    </StackPanel>
+                  </Border>
                 </Grid>
               </Border>
-            </DataTemplate>
-          </ItemsControl.ItemTemplate>
-        </ItemsControl>
-      </ScrollViewer>
 
-      <!-- Cột 2: Form Thêm Mới Profile -->
-      <Border Grid.Column="2" CornerRadius="8" Background="{DynamicResource SemiColorBackground2}" BorderBrush="{DynamicResource SemiColorBorder}" BorderThickness="1" Padding="15">
-        <ScrollViewer VerticalScrollBarVisibility="Auto">
-          <StackPanel Spacing="10">
-            <TextBlock Text="Tạo Profile Mới" FontWeight="Bold" FontSize="16" Foreground="{DynamicResource SemiColorPrimary}"/>
+              <!-- IPv4 Config -->
+              <StackPanel Spacing="14" IsVisible="{Binding !IsIpv6Selected}">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                  <ic:SymbolIcon Symbol="Globe" FontSize="14" Foreground="{DynamicResource TextMuted}"/>
+                  <TextBlock Text="Cấu Hình IP (IPv4)" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"/>
+                </StackPanel>
+                <StackPanel Spacing="5">
+                  <TextBlock Classes="SectionLabel" Text="ĐỊA CHỈ IP"/>
+                  <TextBox Classes="AuraInput" Text="{Binding NewIp}" FontFamily="JetBrains Mono, monospace" PlaceholderText="192.168.1.100"/>
+                </StackPanel>
+                <Grid ColumnDefinitions="*, 10, *">
+                  <StackPanel Grid.Column="0" Spacing="5">
+                    <TextBlock Classes="SectionLabel" Text="SUBNET MASK"/>
+                    <TextBox Classes="AuraInput" Text="{Binding NewSubnet}" FontFamily="JetBrains Mono, monospace"/>
+                  </StackPanel>
+                  <StackPanel Grid.Column="2" Spacing="5">
+                    <TextBlock Classes="SectionLabel" Text="DEFAULT GATEWAY"/>
+                    <TextBox Classes="AuraInput" Text="{Binding NewGateway}" FontFamily="JetBrains Mono, monospace"/>
+                  </StackPanel>
+                </Grid>
+                <Border Height="1" Background="{DynamicResource CardBorder}"/>
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                  <ic:SymbolIcon Symbol="ShieldCheckmark" FontSize="14" Foreground="{DynamicResource TextMuted}"/>
+                  <TextBlock Text="Máy Chủ DNS (IPv4)" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"/>
+                </StackPanel>
+                <Grid ColumnDefinitions="*, 10, *">
+                  <StackPanel Grid.Column="0" Spacing="5">
+                    <TextBlock Classes="SectionLabel" Text="DNS CHÍNH"/>
+                    <TextBox Classes="AuraInput" Text="{Binding NewDns1}" FontFamily="JetBrains Mono, monospace"/>
+                  </StackPanel>
+                  <StackPanel Grid.Column="2" Spacing="5">
+                    <TextBlock Classes="SectionLabel" Text="DNS PHỤ"/>
+                    <TextBox Classes="AuraInput" Text="{Binding NewDns2}" FontFamily="JetBrains Mono, monospace"/>
+                  </StackPanel>
+                </Grid>
+              </StackPanel>
 
-            <StackPanel Spacing="3">
-              <TextBlock Text="{Binding Local[profile_name]}" FontSize="11" Foreground="{DynamicResource SemiColorText1}"/>
-              <TextBox Text="{Binding NewProfileName}" PlaceholderText="Ví dụ: PhongLamViec" />
+              <!-- IPv6 Config -->
+              <StackPanel Spacing="14" IsVisible="{Binding IsIpv6Selected}">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                  <ic:SymbolIcon Symbol="Globe" FontSize="14" Foreground="{DynamicResource TextMuted}"/>
+                  <TextBlock Text="Cấu Hình IP (IPv6)" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"/>
+                </StackPanel>
+                <StackPanel Spacing="5">
+                  <TextBlock Classes="SectionLabel" Text="ĐỊA CHỈ IPv6"/>
+                  <TextBox Classes="AuraInput" Text="{Binding NewIpv6Address}" FontFamily="JetBrains Mono, monospace" PlaceholderText="2001:db8::1"/>
+                </StackPanel>
+                <Grid ColumnDefinitions="*, 10, *">
+                  <StackPanel Grid.Column="0" Spacing="5">
+                    <TextBlock Classes="SectionLabel" Text="PREFIX LENGTH"/>
+                    <TextBox Classes="AuraInput" Text="{Binding NewIpv6Prefix}" FontFamily="JetBrains Mono, monospace"/>
+                  </StackPanel>
+                  <StackPanel Grid.Column="2" Spacing="5">
+                    <TextBlock Classes="SectionLabel" Text="DEFAULT GATEWAY IPv6"/>
+                    <TextBox Classes="AuraInput" Text="{Binding NewIpv6Gateway}" FontFamily="JetBrains Mono, monospace"/>
+                  </StackPanel>
+                </Grid>
+                <Border Height="1" Background="{DynamicResource CardBorder}"/>
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                  <ic:SymbolIcon Symbol="ShieldCheckmark" FontSize="14" Foreground="{DynamicResource TextMuted}"/>
+                  <TextBlock Text="Máy Chủ DNS (IPv6)" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"/>
+                </StackPanel>
+                <Grid ColumnDefinitions="*, 10, *">
+                  <StackPanel Grid.Column="0" Spacing="5">
+                    <TextBlock Classes="SectionLabel" Text="DNS IPv6 CHÍNH"/>
+                    <TextBox Classes="AuraInput" Text="{Binding NewIpv6Dns1}" FontFamily="JetBrains Mono, monospace" PlaceholderText="2001:4860:4860::8888"/>
+                  </StackPanel>
+                  <StackPanel Grid.Column="2" Spacing="5">
+                    <TextBlock Classes="SectionLabel" Text="DNS IPv6 PHỤ"/>
+                    <TextBox Classes="AuraInput" Text="{Binding NewIpv6Dns2}" FontFamily="JetBrains Mono, monospace" PlaceholderText="2001:4860:4860::8844"/>
+                  </StackPanel>
+                </Grid>
+              </StackPanel>
+
+              <Border Height="1" Background="{DynamicResource CardBorder}"/>
+
+              <!-- Secure DNS -->
+              <StackPanel Spacing="10">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                  <ic:SymbolIcon Symbol="LockClosed" FontSize="14" Foreground="{DynamicResource TextMuted}"/>
+                  <TextBlock Text="Bảo Mật DNS (Secure DNS)" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"/>
+                </StackPanel>
+                <CheckBox IsChecked="{Binding IsSecureDnsEnabled}" Content="Bật mã hóa DNS (DoH / DoT)" Foreground="{DynamicResource TextSecondary}" FontSize="12"/>
+                <StackPanel Spacing="5" IsVisible="{Binding IsSecureDnsEnabled}">
+                  <TextBlock Classes="SectionLabel" Text="DoH URL HOẶC DoT HOSTNAME"/>
+                  <TextBox Classes="AuraInput" Text="{Binding SecureDnsUrl}" PlaceholderText="https://cloudflare-dns.com/dns-query"/>
+                </StackPanel>
+              </StackPanel>
+
+              <Border Height="1" Background="{DynamicResource CardBorder}"/>
+
+              <!-- Smart Triggers -->
+              <StackPanel Spacing="10">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                  <ic:SymbolIcon Symbol="Flash" FontSize="14" Foreground="{DynamicResource TextMuted}"/>
+                  <TextBlock Text="Tự Động Hóa (Smart Triggers)" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"/>
+                </StackPanel>
+                <CheckBox IsChecked="{Binding IsAutoSwitchEnabled}" Content="Bật tự động kích hoạt Profile" Foreground="{DynamicResource TextSecondary}" FontSize="12"/>
+                <StackPanel Spacing="10" IsVisible="{Binding IsAutoSwitchEnabled}">
+                  <StackPanel Spacing="5">
+                    <TextBlock Classes="SectionLabel" Text="TÊN WI-FI (SSID)"/>
+                    <Grid ColumnDefinitions="*, Auto">
+                      <TextBox Grid.Column="0" Classes="AuraInput" Text="{Binding TriggerWifiSsid}" PlaceholderText="Ví dụ: Office_WiFi"/>
+                      <Button Grid.Column="1" Classes="IconBtn" Command="{Binding FillCurrentSsidCommand}" Margin="6,0,0,0" ToolTip.Tip="Lấy SSID hiện tại">
+                        <ic:SymbolIcon Symbol="WiFi" FontSize="16"/>
+                      </Button>
+                    </Grid>
+                  </StackPanel>
+                  <StackPanel Spacing="5">
+                    <TextBlock Classes="SectionLabel" Text="MAC GATEWAY"/>
+                    <Grid ColumnDefinitions="*, Auto">
+                      <TextBox Grid.Column="0" Classes="AuraInput" Text="{Binding TriggerGatewayMac}" PlaceholderText="Ví dụ: 00-11-22-33-44-55"/>
+                      <Button Grid.Column="1" Classes="IconBtn" Command="{Binding FillCurrentGatewayMacCommand}" Margin="6,0,0,0" ToolTip.Tip="Lấy MAC Gateway hiện tại">
+                        <ic:SymbolIcon Symbol="Router" FontSize="16"/>
+                      </Button>
+                    </Grid>
+                  </StackPanel>
+                </StackPanel>
+              </StackPanel>
+
+              <Border Height="1" Background="{DynamicResource CardBorder}"/>
+
+              <!-- Advanced Options -->
+              <StackPanel Spacing="8">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                  <ic:SymbolIcon Symbol="Settings" FontSize="14" Foreground="{DynamicResource TextMuted}"/>
+                  <TextBlock Text="Tùy Chọn Bổ Sung" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"/>
+                </StackPanel>
+                <CheckBox IsChecked="{Binding AutoFlushDns}" Content="Xóa bộ nhớ đệm DNS (Flush DNS) sau khi kích hoạt" Foreground="{DynamicResource TextSecondary}" FontSize="12"/>
+                <CheckBox IsChecked="{Binding AutoRenewDhcp}" Content="Làm mới DHCP (Renew) sau khi kích hoạt" Foreground="{DynamicResource TextSecondary}" FontSize="12"/>
+              </StackPanel>
+
+              <Border Height="1" Background="{DynamicResource CardBorder}"/>
+
+              <!-- Hotkey -->
+              <StackPanel Spacing="5">
+                <TextBlock Classes="SectionLabel" Text="PHÍM TẮT NHANH (TÙY CHỌN)"/>
+                <TextBox Classes="AuraInput" Text="{Binding ShortcutKey}" PlaceholderText="Ví dụ: Ctrl+Alt+1"/>
+              </StackPanel>
+
+              <!-- Encrypted Export/Import -->
+              <StackPanel Spacing="10">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                  <ic:SymbolIcon Symbol="LockClosed" FontSize="14" Foreground="{DynamicResource TextMuted}"/>
+                  <TextBlock Text="Xuất / Nhập Mã Hóa (.auralink)" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"/>
+                </StackPanel>
+                <StackPanel Spacing="5">
+                  <TextBlock Classes="SectionLabel" Text="MẬT KHẨU MÃ HÓA (AES-256)"/>
+                  <TextBox Classes="AuraInput" Text="{Binding ExportPassword}" RevealPassword="False" PlaceholderText="Nhập mật khẩu..."/>
+                </StackPanel>
+                <Grid ColumnDefinitions="*, *">
+                  <Button Grid.Column="0" Classes="BtnAction" Command="{Binding ExportEncryptedCommand}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Margin="0,0,4,0">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                      <ic:SymbolIcon Symbol="ArrowUpload" FontSize="13"/>
+                      <TextBlock Text="Xuất .auralink" FontSize="11" FontWeight="Medium"/>
+                    </StackPanel>
+                  </Button>
+                  <Button Grid.Column="1" Classes="BtnAction" Command="{Binding ImportEncryptedCommand}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Margin="4,0,0,0">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                      <ic:SymbolIcon Symbol="ArrowDownload" FontSize="13"/>
+                      <TextBlock Text="Nhập .auralink" FontSize="11" FontWeight="Medium"/>
+                    </StackPanel>
+                  </Button>
+                </Grid>
+              </StackPanel>
+
+              <!-- Extra spacer to ensure nothing is cut off at the bottom -->
+              <Border Height="60" />
+
             </StackPanel>
+          </ScrollViewer>
 
-            <StackPanel Spacing="3">
-              <TextBlock Text="{Binding Local[iface_select]}" FontSize="11" Foreground="{DynamicResource SemiColorText1}"/>
-              <Grid ColumnDefinitions="*, Auto">
-                <ComboBox Grid.Column="0" ItemsSource="{Binding NetworkCards}" SelectedItem="{Binding SelectedCard}" HorizontalAlignment="Stretch">
-                  <ComboBox.ItemTemplate>
-                    <DataTemplate>
-                      <TextBlock Text="{Binding DisplayName}" />
-                    </DataTemplate>
-                  </ComboBox.ItemTemplate>
-                </ComboBox>
-                <Button Grid.Column="1" Command="{Binding RefreshCardsCommand}" Margin="5,0,0,0">
-                  <ic:SymbolIcon Symbol="ArrowClockwise" FontSize="16"/>
-                </Button>
-              </Grid>
-            </StackPanel>
-
-            <StackPanel Spacing="3">
-              <TextBlock Text="{Binding Local[ip_address]}" FontSize="11" Foreground="{DynamicResource SemiColorText1}"/>
-              <TextBox Text="{Binding NewIp}" PlaceholderText="192.168.1.100" />
-            </StackPanel>
-
-            <StackPanel Spacing="3">
-              <TextBlock Text="{Binding Local[subnet_mask]}" FontSize="11" Foreground="{DynamicResource SemiColorText1}"/>
-              <TextBox Text="{Binding NewSubnet}" PlaceholderText="255.255.255.0" />
-            </StackPanel>
-
-            <StackPanel Spacing="3">
-              <TextBlock Text="{Binding Local[gateway]}" FontSize="11" Foreground="{DynamicResource SemiColorText1}"/>
-              <TextBox Text="{Binding NewGateway}" PlaceholderText="192.168.1.1" />
-            </StackPanel>
-
-            <StackPanel Spacing="3">
-              <TextBlock Text="{Binding Local[dns_primary]}" FontSize="11" Foreground="{DynamicResource SemiColorText1}"/>
-              <TextBox Text="{Binding NewDns1}" PlaceholderText="8.8.8.8" />
-            </StackPanel>
-
-            <StackPanel Spacing="3">
-              <TextBlock Text="{Binding Local[dns_secondary]}" FontSize="11" Foreground="{DynamicResource SemiColorText1}"/>
-              <TextBox Text="{Binding NewDns2}" PlaceholderText="8.8.4.4" />
-            </StackPanel>
-
-            <StackPanel Spacing="3">
-              <TextBlock Text="{Binding Local[profile_note]}" FontSize="11" Foreground="{DynamicResource SemiColorText1}"/>
-              <TextBox Text="{Binding NewNote}" PlaceholderText="Nhập ghi chú..." />
-            </StackPanel>
-
-            <Button Command="{Binding SaveProfileCommand}" Classes="Primary" HorizontalAlignment="Stretch" Margin="0,10,0,0">
-              <StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Center">
-                <ic:SymbolIcon Symbol="Save" FontSize="14" VerticalAlignment="Center"/>
-                <TextBlock Text="Lưu cấu hình" VerticalAlignment="Center"/>
+          <!-- Save Button -->
+          <Border Grid.Row="3" BorderBrush="{DynamicResource CardBorder}" BorderThickness="0,1,0,0" Padding="18,14">
+            <Button Classes="BtnPrimary" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Command="{Binding SaveProfileCommand}">
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <ic:SymbolIcon Symbol="Save" FontSize="16"/>
+                <TextBlock Text="LƯU CẤU HÌNH" FontWeight="Bold" LetterSpacing="1"/>
               </StackPanel>
             </Button>
-          </StackPanel>
-        </ScrollViewer>
+          </Border>
+        </Grid>
       </Border>
 
     </Grid>
 
-    <!-- Hàng dưới: Thông báo trạng thái -->
-    <Border Grid.Row="2" Margin="0,15,0,0" CornerRadius="6" IsVisible="{Binding StatusMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" 
-            Background="{Binding StatusBackground}" 
-            BorderBrush="{Binding StatusBorder}" 
-            BorderThickness="1" Padding="10">
+    <!-- STATUS BAR -->
+    <Border Grid.Row="2" Margin="0,12,0,0" CornerRadius="8"
+            IsVisible="{Binding StatusMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+            Background="{Binding StatusBackground}"
+            BorderBrush="{Binding StatusBorder}"
+            BorderThickness="1" Padding="12,8">
       <Grid ColumnDefinitions="Auto, *">
         <TextBlock Grid.Column="0" Text="{Binding StatusIcon}" Foreground="{Binding StatusIconColor}" Margin="0,0,8,0" VerticalAlignment="Center"/>
-        <TextBlock Grid.Column="1" Text="{Binding StatusMessage}" VerticalAlignment="Center"/>
+        <TextBlock Grid.Column="1" Text="{Binding StatusMessage}" Foreground="{DynamicResource TextPrimary}" FontSize="12" VerticalAlignment="Center"/>
       </Grid>
     </Border>
 
   </Grid>
+
+  <!-- QR Code Overlay -->
+  <Grid IsVisible="{Binding IsQrVisible}" Background="#B2000000" ZIndex="100">
+    <Border Background="{DynamicResource CardBackground}" BorderBrush="{DynamicResource CardBorder}" BorderThickness="1" CornerRadius="12" Padding="24" HorizontalAlignment="Center" VerticalAlignment="Center">
+      <StackPanel Spacing="16">
+        <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center">
+          <ic:SymbolIcon Symbol="QrCode" FontSize="20" Foreground="{DynamicResource CyanAccent}"/>
+          <TextBlock Text="Mã QR Cấu Hình" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource TextPrimary}"/>
+        </StackPanel>
+        <Border Background="White" Padding="8" CornerRadius="8">
+          <Image Source="{Binding QrCodeImage}" Width="200" Height="200"/>
+        </Border>
+        <Button Classes="BtnAction" Command="{Binding CloseQrCodeCommand}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Margin="0,8,0,0">
+          <TextBlock Text="Đóng" FontWeight="Bold"/>
+        </Button>
+      </StackPanel>
+    </Border>
+  </Grid>
+</Panel>
 </UserControl>

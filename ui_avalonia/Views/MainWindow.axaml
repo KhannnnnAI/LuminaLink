@@ -12,101 +12,271 @@
         x:Class="ui_avalonia.Views.MainWindow"
         x:DataType="vm:MainWindowViewModel"
         Icon="/Assets/AuraLink.ico"
-        Title="{Binding Local[app_title]}">
+        Title="{Binding Local[app_title]}"
+        Background="{DynamicResource WindowBackground}" 
+        Foreground="{DynamicResource WindowForeground}">
 
   <Design.DataContext>
     <vm:MainWindowViewModel/>
   </Design.DataContext>
 
-  <Grid ColumnDefinitions="240, *" ClipToBounds="True">
-    
-    <!-- Sidebar bên trái -->
-    <Border Grid.Column="0" Background="{DynamicResource SemiColorBackground1}" BorderBrush="{DynamicResource SemiColorBorder}" BorderThickness="0,0,1,0">
-      <Grid RowDefinitions="Auto, *, Auto" Margin="16,24,16,24">
-        
-        <!-- Tiêu đề Sidebar -->
-        <StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="10" Margin="4,0,0,24">
-          <Image Source="/Assets/AuraLink.ico" Width="28" Height="28" VerticalAlignment="Center"/>
-          <TextBlock Text="AuraLink" FontSize="18" FontWeight="Heavy" VerticalAlignment="Center" LetterSpacing="1"/>
-        </StackPanel>
+  <Window.Styles>
+        <!-- 1. Style cho Tiêu đề các nhóm Menu (CORE NETWORK, TOOLS...) -->
+        <Style Selector="TextBlock.MenuHeader">
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Foreground" Value="{DynamicResource MenuHeaderForeground}"/>
+            <Setter Property="LetterSpacing" Value="1.5"/>
+            <Setter Property="Margin" Value="24,24,0,8"/>
+        </Style>
 
-        <!-- Danh sách nút chuyển Tab -->
-        <StackPanel Grid.Row="1" Spacing="6">
-          <Button Command="{Binding NavigateCommand}" CommandParameter="Dashboard" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Classes.Primary="{Binding IsDashboardActive}" Classes.Tertiary="{Binding !IsDashboardActive}" Padding="12,10">
-            <StackPanel Orientation="Horizontal" Spacing="12">
-              <ic:SymbolIcon Symbol="Home" FontSize="18" VerticalAlignment="Center"/>
-              <TextBlock Text="{Binding Local[menu_dashboard]}" VerticalAlignment="Center" FontWeight="SemiBold"/>
-            </StackPanel>
-          </Button>
+        <!-- 2. Kỹ thuật "Biến hình": Chuyển RadioButton thành Nút Menu -->
+        <Style Selector="RadioButton.MenuBtn">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="{DynamicResource MenuBtnForeground}"/>
+            <Setter Property="Height" Value="42"/>
+            <Setter Property="Margin" Value="12,2"/>
+            <Setter Property="CornerRadius" Value="8"/>
+            <Setter Property="GroupName" Value="SidebarMenu"/> 
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Grid>
+                        <!-- Nền của nút -->
+                        <Border Background="{TemplateBinding Background}" CornerRadius="{TemplateBinding CornerRadius}">
+                            <Border.Transitions>
+                                <Transitions>
+                                    <BrushTransition Property="Background" Duration="0:0:0.2"/>
+                                </Transitions>
+                            </Border.Transitions>
+                        </Border>
+                        
+                        <!-- Thanh sáng Neon ở mép trái -->
+                        <Border Name="ActiveIndicator" Width="3" HorizontalAlignment="Left" VerticalAlignment="Center" Height="24" CornerRadius="0,4,4,0" Background="{DynamicResource MenuBtnActiveIndicator}" IsVisible="False">
+                            <Border.Effect>
+                                <DropShadowEffect Color="{DynamicResource MenuBtnActiveIndicatorColor}" BlurRadius="10" Opacity="0.6"/>
+                            </Border.Effect>
+                        </Border>
+                        
+                        <!-- Nội dung (Icon + Text) -->
+                        <ContentPresenter Content="{TemplateBinding Content}" Margin="16,0,0,0" VerticalAlignment="Center">
+                            <ContentPresenter.Transitions>
+                                <Transitions>
+                                    <BrushTransition Property="Foreground" Duration="0:0:0.2"/>
+                                </Transitions>
+                            </ContentPresenter.Transitions>
+                        </ContentPresenter>
+                    </Grid>
+                </ControlTemplate>
+            </Setter>
+        </Style>
 
-          <Button Command="{Binding NavigateCommand}" CommandParameter="IpChanger" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Classes.Primary="{Binding IsIpChangerActive}" Classes.Tertiary="{Binding !IsIpChangerActive}" Padding="12,10">
-            <StackPanel Orientation="Horizontal" Spacing="12">
-              <ic:SymbolIcon Symbol="Wrench" FontSize="18" VerticalAlignment="Center"/>
-              <TextBlock Text="{Binding Local[menu_change_ip]}" VerticalAlignment="Center" FontWeight="SemiBold"/>
-            </StackPanel>
-          </Button>
+        <!-- Trạng thái: Khi di chuột qua (Hover) -->
+        <Style Selector="RadioButton.MenuBtn:pointerover">
+            <Setter Property="Background" Value="{DynamicResource MenuBtnHoverBackground}"/>
+            <Setter Property="Foreground" Value="{DynamicResource MenuBtnHoverForeground}"/>
+        </Style>
 
-          <Button Command="{Binding NavigateCommand}" CommandParameter="DnsManager" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Classes.Primary="{Binding IsDnsManagerActive}" Classes.Tertiary="{Binding !IsDnsManagerActive}" Padding="12,10">
-            <StackPanel Orientation="Horizontal" Spacing="12">
-              <ic:SymbolIcon Symbol="Shield" FontSize="18" VerticalAlignment="Center"/>
-              <TextBlock Text="{Binding Local[menu_dns]}" VerticalAlignment="Center" FontWeight="SemiBold"/>
-            </StackPanel>
-          </Button>
+        <!-- Trạng thái: Khi đang được chọn (Active) -->
+        <Style Selector="RadioButton.MenuBtn:checked">
+            <Setter Property="Foreground" Value="{DynamicResource MenuBtnCheckedForeground}"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Background">
+                <!-- Nền Gradient mờ dần từ trái qua phải -->
+                <LinearGradientBrush StartPoint="0%,50%" EndPoint="100%,50%">
+                    <GradientStop Offset="0" Color="{DynamicResource MenuBtnCheckedGradientStart}"/>
+                    <GradientStop Offset="1" Color="{DynamicResource MenuBtnCheckedGradientEnd}"/>
+                </LinearGradientBrush>
+            </Setter>
+        </Style>
+        <Style Selector="RadioButton.MenuBtn:checked /template/ Border#ActiveIndicator">
+            <Setter Property="IsVisible" Value="True"/>
+        </Style>
+  </Window.Styles>
 
-          <Button Command="{Binding NavigateCommand}" CommandParameter="DnsBenchmark" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Classes.Primary="{Binding IsDnsBenchmarkActive}" Classes.Tertiary="{Binding !IsDnsBenchmarkActive}" Padding="12,10">
-            <StackPanel Orientation="Horizontal" Spacing="12">
-              <ic:SymbolIcon Symbol="ArrowTrending" FontSize="18" VerticalAlignment="Center"/>
-              <TextBlock Text="{Binding Local[menu_dns_benchmark]}" VerticalAlignment="Center" FontWeight="SemiBold"/>
-            </StackPanel>
-          </Button>
+  <Grid ClipToBounds="True">
+        <!-- Nền đã được đồng bộ phẳng -->
 
-          <Button Command="{Binding NavigateCommand}" CommandParameter="ProfileManager" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Classes.Primary="{Binding IsProfileManagerActive}" Classes.Tertiary="{Binding !IsProfileManagerActive}" Padding="12,10">
-            <StackPanel Orientation="Horizontal" Spacing="12">
-              <ic:SymbolIcon Symbol="Folder" FontSize="18" VerticalAlignment="Center"/>
-              <TextBlock Text="{Binding Local[menu_manage_profiles]}" VerticalAlignment="Center" FontWeight="SemiBold"/>
-            </StackPanel>
-          </Button>
+        <!-- Chia cửa sổ: Sidebar (260px) và Khu vực chính (*) -->
+        <Grid ColumnDefinitions="260, *">
 
-          <Button Command="{Binding NavigateCommand}" CommandParameter="Scheduler" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Classes.Primary="{Binding IsSchedulerActive}" Classes.Tertiary="{Binding !IsSchedulerActive}" Padding="12,10">
-            <StackPanel Orientation="Horizontal" Spacing="12">
-              <ic:SymbolIcon Symbol="Clock" FontSize="18" VerticalAlignment="Center"/>
-              <TextBlock Text="{Binding Local[menu_scheduler]}" VerticalAlignment="Center" FontWeight="SemiBold"/>
-            </StackPanel>
-          </Button>
+            <!-- ================= CỘT TRÁI: SIDEBAR KÍNH (GLASSMORPHISM) ================= -->
+            <Border Grid.Column="0" Background="{DynamicResource SidebarBackground}" BorderBrush="{DynamicResource SidebarBorderBrush}" BorderThickness="0,0,1,0">
+                <Grid RowDefinitions="Auto, *, Auto">
+                    
+                    <!-- 1. HEADER & LOGO -->
+                    <Border Grid.Row="0" BorderBrush="{DynamicResource SidebarBorderBrush}" BorderThickness="0,0,0,1" Padding="24">
+                        <StackPanel Orientation="Horizontal" Spacing="12">
+                            <!-- Logo Box Gradient -->
+                            <Image Source="/Assets/AuraLink.ico" Width="36" Height="36" VerticalAlignment="Center">
+                                <Image.Effect>
+                                    <DropShadowEffect Color="{DynamicResource LogoDropShadowColor}" BlurRadius="15" Opacity="0.3"/>
+                                </Image.Effect>
+                            </Image>
+                            
+                            <!-- Chữ AuraLink với "Link" đổi màu -->
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <TextBlock Text="Aura" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource WindowForeground}"/>
+                                <TextBlock Text="Link" FontSize="20" FontWeight="Bold">
+                                    <TextBlock.Foreground>
+                                        <LinearGradientBrush StartPoint="0%,50%" EndPoint="100%,50%">
+                                            <GradientStop Offset="0" Color="{DynamicResource LogoGradientStartColor}"/>
+                                            <GradientStop Offset="1" Color="#B82DE2"/>
+                                        </LinearGradientBrush>
+                                    </TextBlock.Foreground>
+                                </TextBlock>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
 
-          <Button Command="{Binding NavigateCommand}" CommandParameter="Tools" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Classes.Primary="{Binding IsToolsActive}" Classes.Tertiary="{Binding !IsToolsActive}" Padding="12,10">
-            <StackPanel Orientation="Horizontal" Spacing="12">
-              <ic:SymbolIcon Symbol="Pulse" FontSize="18" VerticalAlignment="Center"/>
-              <TextBlock Text="{Binding Local[menu_tools]}" VerticalAlignment="Center" FontWeight="SemiBold"/>
-            </StackPanel>
-          </Button>
+                    <!-- 2. DANH SÁCH MENU (CÓ THỂ CUỘN) -->
+                    <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+                        <StackPanel Margin="0,8,0,24">
+                            
+                            <!-- Nhóm 1 -->
+                            <TextBlock Text="{Binding Local[menu_group_core]}" Classes="MenuHeader"/>
+                            
+                            <RadioButton Classes="MenuBtn" Command="{Binding NavigateCommand}" CommandParameter="Dashboard" IsChecked="{Binding IsDashboardActive}">
+                                <StackPanel Orientation="Horizontal" Spacing="12">
+                                    <ic:SymbolIcon Symbol="Home" FontSize="18" Opacity="0.8"/>
+                                    <TextBlock Text="{Binding Local[menu_dashboard]}" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </RadioButton>
+                            
+                            <RadioButton Classes="MenuBtn" Command="{Binding NavigateCommand}" CommandParameter="IpChanger" IsChecked="{Binding IsIpChangerActive}">
+                                <StackPanel Orientation="Horizontal" Spacing="12">
+                                    <ic:SymbolIcon Symbol="Wrench" FontSize="18"/>
+                                    <TextBlock Text="{Binding Local[menu_change_ip]}" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </RadioButton>
+                            
+                            <RadioButton Classes="MenuBtn" Command="{Binding NavigateCommand}" CommandParameter="DnsManager" IsChecked="{Binding IsDnsManagerActive}">
+                                <StackPanel Orientation="Horizontal" Spacing="12">
+                                    <ic:SymbolIcon Symbol="Shield" FontSize="18" Opacity="0.8"/>
+                                    <TextBlock Text="{Binding Local[menu_dns]}" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </RadioButton>
 
-          <Button Command="{Binding NavigateCommand}" CommandParameter="HistorySettings" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Classes.Primary="{Binding IsHistorySettingsActive}" Classes.Tertiary="{Binding !IsHistorySettingsActive}" Padding="12,10">
-            <StackPanel Orientation="Horizontal" Spacing="12">
-              <ic:SymbolIcon Symbol="Settings" FontSize="18" VerticalAlignment="Center"/>
-              <TextBlock Text="{Binding Local[menu_history]}" VerticalAlignment="Center" FontWeight="SemiBold"/>
-            </StackPanel>
-          </Button>
-        </StackPanel>
+                            <RadioButton Classes="MenuBtn" Command="{Binding NavigateCommand}" CommandParameter="ProfileManager" IsChecked="{Binding IsProfileManagerActive}">
+                                <StackPanel Orientation="Horizontal" Spacing="12">
+                                    <ic:SymbolIcon Symbol="Folder" FontSize="18" Opacity="0.8"/>
+                                    <TextBlock Text="{Binding Local[menu_manage_profiles]}" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </RadioButton>
 
-        <!-- Nút Thoát ứng dụng ở cuối Sidebar -->
-        <Button Grid.Row="2" Command="{Binding NavigateCommand}" CommandParameter="Exit" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Classes="Danger" Padding="12,10">
-          <StackPanel Orientation="Horizontal" Spacing="12">
-            <ic:SymbolIcon Symbol="Power" FontSize="18" VerticalAlignment="Center"/>
-            <TextBlock Text="{Binding Local[menu_exit]}" VerticalAlignment="Center" FontWeight="SemiBold"/>
-          </StackPanel>
-        </Button>
-      </Grid>
-    </Border>
+                            <!-- Nhóm 2 -->
+                            <TextBlock Text="{Binding Local[menu_group_tools]}" Classes="MenuHeader"/>
+                            
+                            <RadioButton Classes="MenuBtn" Command="{Binding NavigateCommand}" CommandParameter="DnsBenchmark" IsChecked="{Binding IsDnsBenchmarkActive}">
+                                <StackPanel Orientation="Horizontal" Spacing="12">
+                                    <ic:SymbolIcon Symbol="ArrowTrending" FontSize="18" Opacity="0.8"/>
+                                    <TextBlock Text="{Binding Local[menu_dns_benchmark]}" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </RadioButton>
+                            
+                            <RadioButton Classes="MenuBtn" Command="{Binding NavigateCommand}" CommandParameter="Tools" IsChecked="{Binding IsToolsActive}">
+                                <StackPanel Orientation="Horizontal" Spacing="12">
+                                    <ic:SymbolIcon Symbol="Pulse" FontSize="18" Opacity="0.8"/>
+                                    <TextBlock Text="{Binding Local[menu_tools]}" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </RadioButton>
+                            
+                            <RadioButton Classes="MenuBtn" Command="{Binding NavigateCommand}" CommandParameter="RouterSsh" IsChecked="{Binding IsRouterSshActive}">
+                                <StackPanel Orientation="Horizontal" Spacing="12">
+                                    <ic:SymbolIcon Symbol="Code" FontSize="18" Opacity="0.8"/>
+                                    <TextBlock Text="{Binding Local[menu_router_ssh]}" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </RadioButton>
+                            
+                            <RadioButton Classes="MenuBtn" Command="{Binding NavigateCommand}" CommandParameter="WifiManager" IsChecked="{Binding IsWifiManagerActive}">
+                                <StackPanel Orientation="Horizontal" Spacing="12">
+                                    <ic:SymbolIcon Symbol="Router" FontSize="18" Opacity="0.8"/>
+                                    <TextBlock Text="{Binding Local[menu_wifi_web]}" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </RadioButton>
 
-    <!-- Khu vực hiển thị View tương ứng với Viewmodel được chọn -->
-    <ContentControl Grid.Column="1" Content="{Binding CurrentPage}"
-                    HorizontalAlignment="Stretch"
-                    VerticalAlignment="Stretch"
-                    HorizontalContentAlignment="Stretch"
-                    VerticalContentAlignment="Stretch"
-                    Background="{DynamicResource SemiColorBackground0}"
-                    ClipToBounds="True" />
-    
+                            <!-- Nhóm 3 -->
+                            <TextBlock Text="{Binding Local[menu_group_automation]}" Classes="MenuHeader"/>
+                            <RadioButton Classes="MenuBtn" Command="{Binding NavigateCommand}" CommandParameter="Scheduler" IsChecked="{Binding IsSchedulerActive}">
+                                <StackPanel Orientation="Horizontal" Spacing="12">
+                                    <ic:SymbolIcon Symbol="Clock" FontSize="18" Opacity="0.8"/>
+                                    <TextBlock Text="{Binding Local[menu_scheduler]}" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </RadioButton>
+                            
+                        </StackPanel>
+                    </ScrollViewer>
+
+                    <!-- 3. FOOTER (CÀI ĐẶT & TRẠNG THÁI) -->
+                    <Border Grid.Row="2" BorderBrush="{DynamicResource SidebarBorderBrush}" BorderThickness="0,1,0,0" Padding="16,16,16,24">
+                        <StackPanel>
+                            <!-- Nút Cài đặt -->
+                            <Button Command="{Binding NavigateCommand}" CommandParameter="HistorySettings" Background="Transparent" Foreground="{DynamicResource MenuBtnForeground}" CornerRadius="8" Padding="12,10" HorizontalAlignment="Stretch" Cursor="Hand">
+                                <Button.Styles>
+                                    <Style Selector="Button:pointerover /template/ ContentPresenter">
+                                        <Setter Property="Background" Value="{DynamicResource MenuBtnHoverBackground}"/>
+                                        <Setter Property="Foreground" Value="{DynamicResource MenuBtnHoverForeground}"/>
+                                    </Style>
+                                </Button.Styles>
+                                <StackPanel Orientation="Horizontal" Spacing="12">
+                                    <ic:SymbolIcon Symbol="Settings" FontSize="18"/>
+                                    <TextBlock Text="{Binding Local[menu_history]}" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Button>
+                            
+                            <!-- Nút Thoát Ứng dụng -->
+                            <Button Command="{Binding NavigateCommand}" CommandParameter="Exit" Background="Transparent" Foreground="{DynamicResource MenuBtnForeground}" CornerRadius="8" Padding="12,10" HorizontalAlignment="Stretch" Cursor="Hand" Margin="0,4,0,0">
+                                <Button.Styles>
+                                    <Style Selector="Button:pointerover /template/ ContentPresenter">
+                                        <Setter Property="Background" Value="#1Aef4444"/>
+                                        <Setter Property="Foreground" Value="#ef4444"/>
+                                    </Style>
+                                </Button.Styles>
+                                <StackPanel Orientation="Horizontal" Spacing="12">
+                                    <ic:SymbolIcon Symbol="Power" FontSize="18"/>
+                                    <TextBlock Text="{Binding Local[menu_exit]}" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Button>
+
+                            <!-- Version & Online Status -->
+                            <Grid ColumnDefinitions="*, Auto" Margin="12,16,12,0">
+                                <TextBlock Grid.Column="0" Text="v1.0 (Pro)" Foreground="{DynamicResource VersionForeground}" FontSize="12"/>
+                                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6">
+                                    <!-- Chấm xanh Online (Có thể dùng hiệu ứng Animation Blink trong Avalonia nếu muốn) -->
+                                    <Ellipse Width="6" Height="6" Fill="#10B981" VerticalAlignment="Center"/>
+                                    <TextBlock Text="Online" Foreground="{DynamicResource VersionForeground}" FontSize="12"/>
+                                </StackPanel>
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </Border>
+
+            <!-- ================= CỘT PHẢI: KHU VỰC CHỨA CẤU HÌNH (MAIN CONTENT) ================= -->
+            <Grid Grid.Column="1" RowDefinitions="*, Auto">
+                <ContentControl Grid.Row="0" Content="{Binding CurrentPage}"
+                                HorizontalAlignment="Stretch"
+                                VerticalAlignment="Stretch"
+                                HorizontalContentAlignment="Stretch"
+                                VerticalContentAlignment="Stretch"
+                                Background="{DynamicResource SidebarBackground}"
+                                ClipToBounds="True" />
+                
+                <!-- ================= FOOTER GLOBAL ================= -->
+                <Border Grid.Row="1" Background="Transparent" BorderBrush="{DynamicResource SidebarBorderBrush}" BorderThickness="0,1,0,0" Padding="20,10">
+                    <Grid ColumnDefinitions="Auto, Auto, *">
+                        <Ellipse Grid.Column="0" Width="10" Height="10" Fill="{Binding GlobalStatusColor}" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                        <TextBlock Grid.Column="1" Text="{Binding GlobalStatusText}" FontSize="12" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center"/>
+                        
+                        <!-- Separator -->
+                        <Border Grid.Column="2" Width="1" Height="12" Background="{DynamicResource SidebarBorderBrush}" HorizontalAlignment="Left" Margin="20,0,0,0"/>
+                        
+                        <TextBlock Grid.Column="2" FontSize="12" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center" Margin="40,0,0,0" TextTrimming="CharacterEllipsis">
+                            Card hiện tại: <Run Text="{Binding GlobalActiveCardName}" FontWeight="Bold" Foreground="{DynamicResource TextPrimary}"/>
+                        </TextBlock>
+                    </Grid>
+                </Border>
+            </Grid>
+        </Grid>
   </Grid>
 </Window>

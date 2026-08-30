@@ -3,8 +3,134 @@
              x:Class="ui_avalonia.App"
              xmlns:local="using:ui_avalonia"
              xmlns:semi="https://irihi.tech/semi"
+             xmlns:converters="using:ui_avalonia.Converters"
+             xmlns:ic="using:FluentIcons.Avalonia"
              RequestedThemeVariant="Dark">
              <!-- Đặt Dark mode làm mặc định để tăng tính thẩm mỹ -->
+
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceInclude Source="avares://ui_avalonia/Assets/DomainLogos.axaml"/>
+            </ResourceDictionary.MergedDictionaries>
+            <converters:ResourceKeyToImageConverter x:Key="ResourceKeyToImageConverter" />
+            <converters:ResourceKeyToDrawingConverter x:Key="ResourceKeyToDrawingConverter" />
+            <converters:IconSizeConverter x:Key="IconSizeConverter" />
+            <ResourceDictionary.ThemeDictionaries>
+                <ResourceDictionary x:Key="Default"> <!-- Light Theme -->
+                    <SolidColorBrush x:Key="AppBackground" Color="#F1F5F9" />
+                    <SolidColorBrush x:Key="CardBackground" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="CardBorder" Color="#E2E8F0" />
+                    <SolidColorBrush x:Key="TextPrimary" Color="#0F172A" />
+                    <SolidColorBrush x:Key="TextSecondary" Color="#64748B" />
+                    <SolidColorBrush x:Key="TextMuted" Color="#94A3B8" />
+                    <SolidColorBrush x:Key="CyanAccent" Color="#0B8491" />
+                    <Color x:Key="CyanAccentColor">#0B8491</Color>
+                    <SolidColorBrush x:Key="InputBackground" Color="#F1F5F9" />
+                    <SolidColorBrush x:Key="InputBorder" Color="#CBD5E1" />
+                    <SolidColorBrush x:Key="TogglePillBackground" Color="#E2E8F0" />
+                    
+                    <SolidColorBrush x:Key="ComboBoxPopupBackground" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="FlyoutBackground" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="MenuPopupBackground" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="PopupBackground" Color="#FFFFFF" />
+                    
+                    <SolidColorBrush x:Key="SaveCardBackground" Color="#E0F2FE" />
+                    <SolidColorBrush x:Key="SaveButtonBackground" Color="#0EA5E9" />
+                    <SolidColorBrush x:Key="SaveButtonForeground" Color="White" />
+                    <SolidColorBrush x:Key="FlushText" Color="#D97706" />
+                    <SolidColorBrush x:Key="PingText" Color="#0284C7" />
+
+                    <!-- Speedtest Light Theme -->
+                    <SolidColorBrush x:Key="SpdCardBackground" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="SpdCardBorder" Color="#CBD5E1" />
+                    <SolidColorBrush x:Key="SpdPillBackground" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="SpdPillBorder" Color="#E2E8F0" />
+                    <SolidColorBrush x:Key="SpdIconBackground" Color="#E0F2FE" />
+                    <SolidColorBrush x:Key="SpdTextPrimary" Color="#0F172A" />
+                    <SolidColorBrush x:Key="SpdTextSecondary" Color="#475569" />
+                    <SolidColorBrush x:Key="SpdTableBorder" Color="#E2E8F0" />
+                    <SolidColorBrush x:Key="SpdGaugeTrack" Color="#CBD5E1" />
+
+                    <!-- Custom Sidebar Light Theme -->
+                    <SolidColorBrush x:Key="SemiColorBackground0" Color="#F1F5F9" />
+                    <SolidColorBrush x:Key="WindowBackground" Color="#F1F5F9" />
+                    <SolidColorBrush x:Key="WindowForeground" Color="#0F172A" />
+                    <SolidColorBrush x:Key="SidebarBackground" Color="Transparent" />
+                    <SolidColorBrush x:Key="SidebarBorderBrush" Color="#E2E8F0" />
+                    <SolidColorBrush x:Key="MenuHeaderForeground" Color="#94A3B8" />
+                    <SolidColorBrush x:Key="MenuBtnForeground" Color="#64748B" />
+                    <SolidColorBrush x:Key="MenuBtnHoverBackground" Color="#F8FAFC" />
+                    <SolidColorBrush x:Key="MenuBtnHoverForeground" Color="#0F172A" />
+                    <SolidColorBrush x:Key="MenuBtnCheckedForeground" Color="#0284C7" />
+                    <SolidColorBrush x:Key="MenuBtnActiveIndicator" Color="#0284C7" />
+                    <Color x:Key="MenuBtnActiveIndicatorColor">#0284C7</Color>
+                    <Color x:Key="MenuBtnCheckedGradientStart">#140284C7</Color>
+                    <Color x:Key="MenuBtnCheckedGradientEnd">#000284C7</Color>
+                    <SolidColorBrush x:Key="AmbientGlowColor" Color="#1000A3FF" />
+                    <Color x:Key="LogoDropShadowColor">#00A3FF</Color>
+                    <Color x:Key="LogoGradientStartColor">#00A3FF</Color>
+                    <SolidColorBrush x:Key="VersionForeground" Color="#64748B" />
+                </ResourceDictionary>
+                
+                <ResourceDictionary x:Key="Dark"> <!-- Dark Theme -->
+                    <SolidColorBrush x:Key="AppBackground" Color="#05060A" />
+                    <SolidColorBrush x:Key="CardBackground" Color="#0D0E15" />
+                    <SolidColorBrush x:Key="CardBorder" Color="#1E222D" />
+                    <SolidColorBrush x:Key="TextPrimary" Color="White" />
+                    <SolidColorBrush x:Key="TextSecondary" Color="#94A3B8" />
+                    <SolidColorBrush x:Key="TextMuted" Color="#64748B" />
+                    <SolidColorBrush x:Key="CyanAccent" Color="#00E5FF" />
+                    <Color x:Key="CyanAccentColor">#00E5FF</Color>
+                    <SolidColorBrush x:Key="InputBackground" Color="#06070B" />
+                    <SolidColorBrush x:Key="InputBorder" Color="#1E222D" />
+                    <SolidColorBrush x:Key="TogglePillBackground" Color="#1AFFFFFF" />
+                    
+                    <SolidColorBrush x:Key="ComboBoxPopupBackground" Color="#0B0D14" />
+                    <SolidColorBrush x:Key="FlyoutBackground" Color="#0B0D14" />
+                    <SolidColorBrush x:Key="MenuPopupBackground" Color="#0B0D14" />
+                    <SolidColorBrush x:Key="PopupBackground" Color="#0B0D14" />
+
+                    <SolidColorBrush x:Key="SaveCardBackground" Color="#3300D2FF" />
+                    <SolidColorBrush x:Key="SaveButtonBackground" Color="#1AFFFFFF" />
+                    <SolidColorBrush x:Key="SaveButtonForeground" Color="White" />
+                    <SolidColorBrush x:Key="FlushText" Color="#F59E0B" />
+                    <SolidColorBrush x:Key="PingText" Color="#00D2FF" />
+
+                    <!-- Speedtest Dark Theme -->
+                    <SolidColorBrush x:Key="SpdCardBackground" Color="#05FFFFFF" />
+                    <SolidColorBrush x:Key="SpdCardBorder" Color="#0FFFFFFF" />
+                    <SolidColorBrush x:Key="SpdPillBackground" Color="#1A000000" />
+                    <SolidColorBrush x:Key="SpdPillBorder" Color="#1AFFFFFF" />
+                    <SolidColorBrush x:Key="SpdIconBackground" Color="#0DFFFFFF" />
+                    <SolidColorBrush x:Key="SpdTextPrimary" Color="White" />
+                    <SolidColorBrush x:Key="SpdTextSecondary" Color="#80FFFFFF" />
+                    <SolidColorBrush x:Key="SpdTableBorder" Color="#1AFFFFFF" />
+                    <SolidColorBrush x:Key="SpdGaugeTrack" Color="#1AFFFFFF" />
+
+                    <!-- Custom Sidebar Dark Theme -->
+                    <SolidColorBrush x:Key="SemiColorBackground0" Color="#05060A" />
+                    <SolidColorBrush x:Key="WindowBackground" Color="#05060A" />
+                    <SolidColorBrush x:Key="WindowForeground" Color="#E2E8F0" />
+                    <SolidColorBrush x:Key="SidebarBackground" Color="Transparent" />
+                    <SolidColorBrush x:Key="SidebarBorderBrush" Color="#08FFFFFF" />
+                    <SolidColorBrush x:Key="MenuHeaderForeground" Color="#64748B" />
+                    <SolidColorBrush x:Key="MenuBtnForeground" Color="#8993A4" />
+                    <SolidColorBrush x:Key="MenuBtnHoverBackground" Color="#08FFFFFF" />
+                    <SolidColorBrush x:Key="MenuBtnHoverForeground" Color="White" />
+                    <SolidColorBrush x:Key="MenuBtnCheckedForeground" Color="#00D2FF" />
+                    <SolidColorBrush x:Key="MenuBtnActiveIndicator" Color="#00D2FF" />
+                    <Color x:Key="MenuBtnActiveIndicatorColor">#00D2FF</Color>
+                    <Color x:Key="MenuBtnCheckedGradientStart">#1500D2FF</Color>
+                    <Color x:Key="MenuBtnCheckedGradientEnd">#0000D2FF</Color>
+                    <SolidColorBrush x:Key="AmbientGlowColor" Color="#0A00D2FF" />
+                    <Color x:Key="LogoDropShadowColor">#00D2FF</Color>
+                    <Color x:Key="LogoGradientStartColor">#00D2FF</Color>
+                    <SolidColorBrush x:Key="VersionForeground" Color="#475569" />
+                </ResourceDictionary>
+            </ResourceDictionary.ThemeDictionaries>
+        </ResourceDictionary>
+    </Application.Resources>
 
     <Application.DataTemplates>
         <local:ViewLocator/>
@@ -13,5 +139,20 @@
     <Application.Styles>
         <semi:SemiTheme Locale="en-US" />
         <semi:DataGridSemiTheme />
+        
+        <!-- Xóa bỏ màu nền mặc định của SemiTheme áp lên các trang con (UserControl) -->
+        <Style Selector="UserControl">
+            <Setter Property="Background" Value="{DynamicResource SidebarBackground}"/>
+        </Style>
+
+        <!-- Fix icon bị cắt lẹm cạnh phải toàn dự án (Bypass bug của FluentIcons) -->
+        <Style Selector="ic|SymbolIcon">
+            <Setter Property="ClipToBounds" Value="False"/>
+            <Setter Property="UseLayoutRounding" Value="False"/>
+            <Setter Property="MinWidth" Value="{Binding FontSize, RelativeSource={RelativeSource Self}, Converter={StaticResource IconSizeConverter}}"/>
+            <Setter Property="MinHeight" Value="{Binding FontSize, RelativeSource={RelativeSource Self}, Converter={StaticResource IconSizeConverter}}"/>
+            <!-- Margin âm để bù lại phần không gian padding 3px mà MinWidth vừa tạo ra, giúp icon giữ nguyên vị trí -->
+            <Setter Property="Margin" Value="-3"/>
+        </Style>
     </Application.Styles>
 </Application>

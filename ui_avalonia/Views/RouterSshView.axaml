@@ -1,0 +1,565 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="using:ui_avalonia.ViewModels"
+             xmlns:ic="using:FluentIcons.Avalonia"
+             mc:Ignorable="d" d:DesignWidth="1100" d:DesignHeight="750"
+             x:Class="ui_avalonia.Views.RouterSshView"
+             x:DataType="vm:RouterSshViewModel"
+             Background="Transparent"
+             FontFamily="avares://ui_avalonia/Assets/Inter#Inter">
+
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.ThemeDictionaries>
+                <ResourceDictionary x:Key="Light">
+                    <SolidColorBrush x:Key="SshHeaderBg" Color="#FFFFFF"/>
+                    <SolidColorBrush x:Key="SshCardBg" Color="#FFFFFF"/>
+                    <SolidColorBrush x:Key="SshCardBorder" Color="#E2E8F0"/>
+                    <SolidColorBrush x:Key="SshInputBg" Color="#F8FAFC"/>
+                    <SolidColorBrush x:Key="SshInputBorder" Color="#CBD5E1"/>
+                    <SolidColorBrush x:Key="SshConsoleBg" Color="#0B0F19"/>
+                    <SolidColorBrush x:Key="SshConsoleBorder" Color="#1E293B"/>
+                    <SolidColorBrush x:Key="SshTextPrimary" Color="#0F172A"/>
+                    <SolidColorBrush x:Key="SshTextSecondary" Color="#64748B"/>
+                    <SolidColorBrush x:Key="SshFooterBg" Color="#F8FAFC"/>
+                    <SolidColorBrush x:Key="SshTabActiveBg" Color="#E0F2FE"/>
+                    <SolidColorBrush x:Key="SshTabActiveFg" Color="#0284C7"/>
+                </ResourceDictionary>
+                <ResourceDictionary x:Key="Dark">
+                    <SolidColorBrush x:Key="SshHeaderBg" Color="#05060A"/>
+                    <SolidColorBrush x:Key="SshCardBg" Color="#0D0E15"/>
+                    <SolidColorBrush x:Key="SshCardBorder" Color="#1E222D"/>
+                    <SolidColorBrush x:Key="SshInputBg" Color="#06070B"/>
+                    <SolidColorBrush x:Key="SshInputBorder" Color="#1E222D"/>
+                    <SolidColorBrush x:Key="SshConsoleBg" Color="#030407"/>
+                    <SolidColorBrush x:Key="SshConsoleBorder" Color="#161922"/>
+                    <SolidColorBrush x:Key="SshTextPrimary" Color="#FFFFFF"/>
+                    <SolidColorBrush x:Key="SshTextSecondary" Color="#94A3B8"/>
+                    <SolidColorBrush x:Key="SshFooterBg" Color="#05060A"/>
+                    <SolidColorBrush x:Key="SshTabActiveBg" Color="#1A00D2FF"/>
+                    <SolidColorBrush x:Key="SshTabActiveFg" Color="#00D2FF"/>
+                </ResourceDictionary>
+            </ResourceDictionary.ThemeDictionaries>
+        </ResourceDictionary>
+    </UserControl.Resources>
+
+    <UserControl.Styles>
+        <!-- Standard Card Style -->
+        <Style Selector="Border.Card">
+            <Setter Property="Background" Value="{DynamicResource SshCardBg}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource SshCardBorder}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="14"/>
+            <Setter Property="Transitions">
+                <Transitions>
+                    <BrushTransition Property="BorderBrush" Duration="0:0:0.25"/>
+                </Transitions>
+            </Setter>
+        </Style>
+        <Style Selector="Border.Card:pointerover">
+            <Setter Property="BorderBrush" Value="#2E3646"/>
+        </Style>
+        <Style Selector="Border.StatusCard:pointerover">
+            <Setter Property="BorderBrush" Value="{Binding StatusColor}"/>
+        </Style>
+
+        <!-- Standard Form Inputs -->
+        <Style Selector="TextBox.AuraInput">
+            <Setter Property="Background" Value="{DynamicResource SshInputBg}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource SshInputBorder}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Foreground" Value="{DynamicResource SshTextPrimary}"/>
+            <Setter Property="CornerRadius" Value="8"/>
+            <Setter Property="Padding" Value="12,9"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="Transitions">
+                <Transitions>
+                    <BrushTransition Property="BorderBrush" Duration="0:0:0.2"/>
+                </Transitions>
+            </Setter>
+        </Style>
+        <Style Selector="TextBox.AuraInput:focus /template/ Border#PART_BorderElement">
+            <Setter Property="BorderBrush" Value="{DynamicResource CyanAccent}"/>
+        </Style>
+
+        <!-- Action Buttons -->
+        <Style Selector="Button.BtnPrimary">
+            <Setter Property="Background" Value="#1A00D2FF"/>
+            <Setter Property="BorderBrush" Value="#6600D2FF"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Foreground" Value="{DynamicResource CyanAccent}"/>
+            <Setter Property="CornerRadius" Value="8"/>
+            <Setter Property="Padding" Value="16,10"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Transitions">
+                <Transitions>
+                    <BrushTransition Property="Background" Duration="0:0:0.2"/>
+                    <BrushTransition Property="BorderBrush" Duration="0:0:0.2"/>
+                </Transitions>
+            </Setter>
+        </Style>
+        <Style Selector="Button.BtnPrimary:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="#3300D2FF"/>
+            <Setter Property="BorderBrush" Value="#00D2FF"/>
+        </Style>
+
+        <Style Selector="Button.BtnDanger">
+            <Setter Property="Background" Value="#1AFF3B30"/>
+            <Setter Property="BorderBrush" Value="#66FF3B30"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Foreground" Value="#FF3B30"/>
+            <Setter Property="CornerRadius" Value="8"/>
+            <Setter Property="Padding" Value="16,10"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Transitions">
+                <Transitions>
+                    <BrushTransition Property="Background" Duration="0:0:0.2"/>
+                    <BrushTransition Property="BorderBrush" Duration="0:0:0.2"/>
+                </Transitions>
+            </Setter>
+        </Style>
+        <Style Selector="Button.BtnDanger:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="#33FF3B30"/>
+            <Setter Property="BorderBrush" Value="#FF3B30"/>
+        </Style>
+
+        <Style Selector="Button.BtnAction">
+            <Setter Property="Background" Value="{DynamicResource SshInputBg}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource SshCardBorder}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Foreground" Value="{DynamicResource SshTextSecondary}"/>
+            <Setter Property="CornerRadius" Value="8"/>
+            <Setter Property="Padding" Value="14,9"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Transitions">
+                <Transitions>
+                    <BrushTransition Property="Background" Duration="0:0:0.2"/>
+                    <BrushTransition Property="BorderBrush" Duration="0:0:0.2"/>
+                    <BrushTransition Property="Foreground" Duration="0:0:0.2"/>
+                </Transitions>
+            </Setter>
+        </Style>
+        <Style Selector="Button.BtnAction:pointerover /template/ ContentPresenter">
+            <Setter Property="BorderBrush" Value="{DynamicResource CyanAccent}"/>
+            <Setter Property="Foreground" Value="{DynamicResource CyanAccent}"/>
+            <Setter Property="Background" Value="#1A00D2FF"/>
+        </Style>
+
+        <!-- Icon Button -->
+        <Style Selector="Button.IconBtn">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="{DynamicResource SshTextSecondary}"/>
+            <Setter Property="Padding" Value="6"/>
+            <Setter Property="CornerRadius" Value="6"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Transitions">
+                <Transitions>
+                    <BrushTransition Property="Background" Duration="0:0:0.2"/>
+                    <BrushTransition Property="Foreground" Duration="0:0:0.2"/>
+                </Transitions>
+            </Setter>
+        </Style>
+        <Style Selector="Button.IconBtn:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="#1AFFFFFF"/>
+            <Setter Property="Foreground" Value="{DynamicResource SshTextPrimary}"/>
+        </Style>
+
+        <!-- Quick Palette Button -->
+        <Style Selector="Button.QuickCmdBtn">
+            <Setter Property="Background" Value="{DynamicResource SshInputBg}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource SshInputBorder}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Foreground" Value="{DynamicResource SshTextSecondary}"/>
+            <Setter Property="CornerRadius" Value="6"/>
+            <Setter Property="Padding" Value="10,5"/>
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FontFamily" Value="avares://ui_avalonia/Assets/JetBrains_Mono/static#JetBrains Mono"/>
+            <Setter Property="Transitions">
+                <Transitions>
+                    <BrushTransition Property="BorderBrush" Duration="0:0:0.2"/>
+                    <BrushTransition Property="Foreground" Duration="0:0:0.2"/>
+                    <BrushTransition Property="Background" Duration="0:0:0.2"/>
+                </Transitions>
+            </Setter>
+        </Style>
+        <Style Selector="Button.QuickCmdBtn:pointerover /template/ ContentPresenter">
+            <Setter Property="BorderBrush" Value="{DynamicResource CyanAccent}"/>
+            <Setter Property="Foreground" Value="{DynamicResource CyanAccent}"/>
+            <Setter Property="Background" Value="#1A00D2FF"/>
+        </Style>
+    </UserControl.Styles>
+
+    <Grid RowDefinitions="Auto, *, Auto">
+        
+        <!-- ================= 1. HEADER TOP ================= -->
+        <Border Grid.Row="0" Background="{DynamicResource SshHeaderBg}" BorderBrush="{DynamicResource SshCardBorder}" BorderThickness="0,0,0,1" Padding="28,16">
+            <Grid ColumnDefinitions="Auto, *, Auto">
+                <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="14">
+                    <Border Width="44" Height="44" CornerRadius="12" Background="{DynamicResource SshCardBg}" BorderBrush="{DynamicResource SshCardBorder}" BorderThickness="1">
+                        <ic:SymbolIcon Symbol="Server" FontSize="22" Foreground="{DynamicResource CyanAccent}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="{Binding Local[router_ssh_title]}" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource SshTextPrimary}" LetterSpacing="0.5"/>
+                        <TextBlock Text="{Binding Local[router_ssh_subtitle]}" FontSize="12" Foreground="{DynamicResource SshTextSecondary}" Margin="0,2,0,0"/>
+                    </StackPanel>
+                </StackPanel>
+
+                <!-- PRESET ROUTER SELECTOR -->
+                <Border Grid.Column="2" Background="{DynamicResource SshInputBg}" BorderBrush="{DynamicResource SshCardBorder}" BorderThickness="1" CornerRadius="10" Padding="12,6" VerticalAlignment="Center">
+                    <StackPanel Orientation="Horizontal" Spacing="10">
+                        <ic:SymbolIcon Symbol="Router" FontSize="16" Foreground="{DynamicResource CyanAccent}" VerticalAlignment="Center"/>
+                        <TextBlock Text="PROFILE:" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource SshTextSecondary}" VerticalAlignment="Center"/>
+                        <ComboBox ItemsSource="{Binding Presets}" SelectedItem="{Binding SelectedPreset, Mode=TwoWay}"
+                                  Background="Transparent" BorderThickness="0" Foreground="{DynamicResource CyanAccent}" FontWeight="Bold" FontSize="12">
+                            <ComboBox.ItemTemplate>
+                                <DataTemplate x:DataType="vm:RouterPresetItem">
+                                    <TextBlock Text="{Binding Name}"/>
+                                </DataTemplate>
+                            </ComboBox.ItemTemplate>
+                        </ComboBox>
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </Border>
+
+        <!-- ================= 2. MAIN SPLIT WORKSPACE ================= -->
+        <Grid Grid.Row="1" ColumnDefinitions="360, *" Margin="24,20">
+            
+            <!-- LEFT PANEL: CONNECTION PARAMETERS (360px) -->
+            <Grid Grid.Column="0" RowDefinitions="*, Auto" Margin="0,0,16,0">
+                <ScrollViewer Grid.Row="0" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+                    <StackPanel Spacing="14" Margin="0,0,4,0">
+                        
+                        <!-- CONNECTION STATUS CARD -->
+                        <Border Classes="Card StatusCard" Padding="16" BorderBrush="{Binding StatusColor}">
+                            <Grid ColumnDefinitions="Auto, *, Auto">
+                                <Border Grid.Column="0" Width="36" Height="36" CornerRadius="10" Background="{DynamicResource SshInputBg}" BorderBrush="{Binding StatusColor}" BorderThickness="1" Margin="0,0,12,0">
+                                    <ic:SymbolIcon Symbol="ShieldCheckmark" FontSize="18" Foreground="{Binding StatusColor}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding Local[conn_status]}" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource SshTextSecondary}" LetterSpacing="1"/>
+                                    <TextBlock Text="{Binding StatusText}" FontSize="12" FontWeight="Bold" Foreground="{Binding StatusColor}" Margin="0,2,0,0"/>
+                                </StackPanel>
+                                <Ellipse Grid.Column="2" Width="10" Height="10" Fill="{Binding StatusColor}" VerticalAlignment="Center"/>
+                            </Grid>
+                        </Border>
+
+                        <!-- FORM INPUTS CARD -->
+                        <Border Classes="Card" Padding="18">
+                            <StackPanel Spacing="14">
+                                
+                                <!-- Host IP -->
+                                <StackPanel Spacing="6">
+                                    <StackPanel Orientation="Horizontal" Spacing="6">
+                                        <ic:SymbolIcon Symbol="Globe" FontSize="13" Foreground="{DynamicResource SshTextSecondary}" VerticalAlignment="Center"/>
+                                        <TextBlock Text="{Binding Local[router_ssh_host]}" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource SshTextSecondary}" LetterSpacing="0.5"/>
+                                    </StackPanel>
+                                    <TextBox Classes="AuraInput" Text="{Binding Host, Mode=TwoWay}" FontFamily="avares://ui_avalonia/Assets/JetBrains_Mono/static#JetBrains Mono" Foreground="{DynamicResource CyanAccent}" FontWeight="Bold"/>
+                                </StackPanel>
+
+                                <!-- User & Port -->
+                                <Grid ColumnDefinitions="2*, 1*">
+                                    <StackPanel Grid.Column="0" Spacing="6" Margin="0,0,8,0">
+                                        <StackPanel Orientation="Horizontal" Spacing="6">
+                                            <ic:SymbolIcon Symbol="Person" FontSize="13" Foreground="{DynamicResource SshTextSecondary}" VerticalAlignment="Center"/>
+                                            <TextBlock Text="{Binding Local[router_ssh_username]}" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource SshTextSecondary}"/>
+                                        </StackPanel>
+                                        <TextBox Classes="AuraInput" Text="{Binding User, Mode=TwoWay}" FontFamily="avares://ui_avalonia/Assets/JetBrains_Mono/static#JetBrains Mono"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="1" Spacing="6" Margin="8,0,0,0">
+                                        <StackPanel Orientation="Horizontal" Spacing="6">
+                                            <ic:SymbolIcon Symbol="PlugConnected" FontSize="13" Foreground="{DynamicResource SshTextSecondary}" VerticalAlignment="Center"/>
+                                            <TextBlock Text="{Binding Local[router_ssh_port]}" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource SshTextSecondary}"/>
+                                        </StackPanel>
+                                        <TextBox Classes="AuraInput" Text="{Binding Port, Mode=TwoWay}" FontFamily="avares://ui_avalonia/Assets/JetBrains_Mono/static#JetBrains Mono" HorizontalContentAlignment="Center"/>
+                                    </StackPanel>
+                                </Grid>
+
+                                <!-- Password -->
+                                <StackPanel Spacing="6">
+                                    <StackPanel Orientation="Horizontal" Spacing="6">
+                                        <ic:SymbolIcon Symbol="Key" FontSize="13" Foreground="{DynamicResource SshTextSecondary}" VerticalAlignment="Center"/>
+                                        <TextBlock Text="{Binding Local[router_ssh_password]}" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource SshTextSecondary}"/>
+                                    </StackPanel>
+                                    <Grid ColumnDefinitions="*, Auto">
+                                        <TextBox Grid.Column="0" Classes="AuraInput" Text="{Binding Password, Mode=TwoWay}" PasswordChar="●" RevealPassword="{Binding !IsPasswordMasked}" FontFamily="avares://ui_avalonia/Assets/JetBrains_Mono/static#JetBrains Mono"/>
+                                        <Button Grid.Column="1" Command="{Binding TogglePasswordMaskCommand}" Classes="IconBtn" Width="36" Height="36" Margin="4,0,0,0">
+                                            <ic:SymbolIcon Symbol="Eye" FontSize="16" Foreground="{DynamicResource SshTextSecondary}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                        </Button>
+                                    </Grid>
+                                </StackPanel>
+
+                                <!-- Remember & AES Badge -->
+                                <Grid ColumnDefinitions="*, Auto" Margin="0,4,0,0">
+                                    <CheckBox Grid.Column="0" Content="{Binding Local[router_ssh_remember]}" IsChecked="{Binding RememberMe, Mode=TwoWay}" Foreground="{DynamicResource SshTextSecondary}" FontSize="12"/>
+                                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                                        <ic:SymbolIcon Symbol="LockClosed" FontSize="11" Foreground="#00FF9D" VerticalAlignment="Center"/>
+                                        <TextBlock Text="AES-256" FontSize="10" Foreground="#00FF9D" FontWeight="Bold" FontFamily="avares://ui_avalonia/Assets/JetBrains_Mono/static#JetBrains Mono" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                </Grid>
+
+                            </StackPanel>
+                        </Border>
+
+                        <!-- ACTION BUTTONS -->
+                        <StackPanel Spacing="10">
+                            <!-- In-App Connect Button -->
+                            <Button Classes="BtnPrimary" Command="{Binding ToggleConnectCommand}" IsVisible="{Binding !IsConnected}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Height="42">
+                                <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center">
+                                    <ic:SymbolIcon Symbol="Play" FontSize="16" VerticalAlignment="Center"/>
+                                    <TextBlock Text="{Binding Local[router_ssh_connect_inapp]}" VerticalAlignment="Center" FontWeight="Bold"/>
+                                </StackPanel>
+                            </Button>
+
+                            <!-- Disconnect Button -->
+                            <Button Classes="BtnDanger" Command="{Binding DisconnectCommand}" IsVisible="{Binding IsConnected}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Height="42">
+                                <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center">
+                                    <ic:SymbolIcon Symbol="Dismiss" FontSize="16" VerticalAlignment="Center"/>
+                                    <TextBlock Text="{Binding Local[router_ssh_disconnect]}" VerticalAlignment="Center" FontWeight="Bold"/>
+                                </StackPanel>
+                            </Button>
+
+                            <!-- External Terminal Button -->
+                            <Button Classes="BtnAction" Command="{Binding ExternalTerminalCommand}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Height="38">
+                                <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center">
+                                    <ic:SymbolIcon Symbol="Open" FontSize="15" VerticalAlignment="Center"/>
+                                    <TextBlock Text="{Binding Local[router_ssh_connect_native]}" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Button>
+                        </StackPanel>
+
+                    </StackPanel>
+                </ScrollViewer>
+
+                <!-- DIAGNOSTIC PING WIDGET -->
+                <Border Grid.Row="1" Classes="Card" Padding="14" Margin="0,12,0,0">
+                    <Grid ColumnDefinitions="*, Auto">
+                        <StackPanel Grid.Column="0" Spacing="2">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <ic:SymbolIcon Symbol="Pulse" FontSize="12" Foreground="{DynamicResource SshTextSecondary}" VerticalAlignment="Center"/>
+                                <TextBlock Text="{Binding Local[router_gateway_ping_check]}" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource SshTextSecondary}" LetterSpacing="0.5"/>
+                            </StackPanel>
+                            <TextBlock Text="{Binding PingResultText}" FontSize="12" FontWeight="Bold" Foreground="{Binding PingResultColor}" FontFamily="avares://ui_avalonia/Assets/JetBrains_Mono/static#JetBrains Mono" Margin="0,2,0,0"/>
+                        </StackPanel>
+                        <Button Grid.Column="1" Command="{Binding TestPingCommand}" Classes="BtnAction" Height="32" Padding="12,0" VerticalAlignment="Center">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <ic:SymbolIcon Symbol="Pulse" FontSize="13" Foreground="{DynamicResource CyanAccent}" VerticalAlignment="Center"/>
+                                <TextBlock Text="{Binding Local[router_ping]}" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource CyanAccent}" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+                    </Grid>
+                </Border>
+            </Grid>
+
+            <!-- RIGHT PANEL: SSH TERMINAL CONSOLE & BANDWIDTH MONITOR -->
+            <Border Grid.Column="1" Classes="Card" CornerRadius="14" Background="{DynamicResource SshConsoleBg}">
+                <Grid RowDefinitions="Auto, Auto, *, Auto">
+                    
+                    <!-- TERMINAL HEADER BAR (TOP ROUNDED CORNERS: 14,14,0,0) -->
+                    <Border Grid.Row="0" Background="{DynamicResource SshInputBg}" BorderBrush="{DynamicResource SshCardBorder}" BorderThickness="0,0,0,1" CornerRadius="14,14,0,0" Padding="18,10">
+                        <Grid ColumnDefinitions="*, Auto">
+                            <!-- Tabs -->
+                            <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="10">
+                                <!-- Console Tab Button -->
+                                <Button Command="{Binding SwitchTabCommand}" CommandParameter="console" Classes="IconBtn" Padding="10,6">
+                                    <StackPanel Orientation="Horizontal" Spacing="8">
+                                        <ic:SymbolIcon Symbol="Code" FontSize="16" Foreground="{DynamicResource CyanAccent}" VerticalAlignment="Center"/>
+                                        <TextBlock Text="{Binding Local[router_ssh_terminal_tab]}" FontSize="12" FontWeight="Bold" Foreground="{DynamicResource CyanAccent}" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                </Button>
+
+                                <!-- Bandwidth Tab Button -->
+                                <Button Command="{Binding SwitchTabCommand}" CommandParameter="bandwidth" Classes="IconBtn" Padding="10,6">
+                                    <StackPanel Orientation="Horizontal" Spacing="8">
+                                        <ic:SymbolIcon Symbol="ArrowTrending" FontSize="16" Foreground="{DynamicResource SshTextSecondary}" VerticalAlignment="Center"/>
+                                        <TextBlock Text="{Binding Local[router_ssh_monitor_tab]}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource SshTextSecondary}" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                </Button>
+                            </StackPanel>
+
+                            <!-- Timer & Clear -->
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+                                <StackPanel Orientation="Horizontal" Spacing="6" IsVisible="{Binding IsSessionTimeVisible}" VerticalAlignment="Center">
+                                    <ic:SymbolIcon Symbol="Clock" FontSize="13" Foreground="{DynamicResource SshTextSecondary}" VerticalAlignment="Center"/>
+                                    <TextBlock Text="{Binding SessionTimeText}" FontSize="11" FontFamily="avares://ui_avalonia/Assets/JetBrains_Mono/static#JetBrains Mono" Foreground="{DynamicResource SshTextSecondary}" VerticalAlignment="Center"/>
+                                </StackPanel>
+                                <Button Command="{Binding ClearConsoleCommand}" Classes="IconBtn" Padding="8,4">
+                                    <StackPanel Orientation="Horizontal" Spacing="6">
+                                        <ic:SymbolIcon Symbol="Delete" FontSize="14" Foreground="{DynamicResource SshTextSecondary}" VerticalAlignment="Center"/>
+                                        <TextBlock Text="{Binding Local[router_ssh_btn_clear]}" FontSize="11" Foreground="{DynamicResource SshTextSecondary}" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                </Button>
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+
+                    <!-- QUICK COMMAND PALETTE BAR -->
+                    <Border Grid.Row="1" Background="{DynamicResource SshInputBg}" BorderBrush="{DynamicResource SshCardBorder}" BorderThickness="0,0,0,1" Padding="16,8" IsVisible="{Binding IsConsoleVisible}">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center" Margin="0,0,6,0">
+                                <ic:SymbolIcon Symbol="Flash" FontSize="13" Foreground="{DynamicResource CyanAccent}" VerticalAlignment="Center"/>
+                                <TextBlock Text="Lệnh Nhanh:" FontSize="11" Foreground="{DynamicResource CyanAccent}" FontWeight="Bold" VerticalAlignment="Center"/>
+                            </StackPanel>
+                            <Button Classes="QuickCmdBtn" Content="opkg update" Command="{Binding QuickCommand}" CommandParameter="opkg update"/>
+                            <Button Classes="QuickCmdBtn" Content="ifconfig" Command="{Binding QuickCommand}" CommandParameter="ifconfig"/>
+                            <Button Classes="QuickCmdBtn" Content="top" Command="{Binding QuickCommand}" CommandParameter="top -n 1"/>
+                            <Button Classes="QuickCmdBtn" Content="logread" Command="{Binding QuickCommand}" CommandParameter="logread | tail -n 20"/>
+                            <Button Classes="QuickCmdBtn" Content="meminfo" Command="{Binding QuickCommand}" CommandParameter="cat /proc/meminfo"/>
+                            <Button Classes="QuickCmdBtn" Content="reboot" Command="{Binding QuickCommand}" CommandParameter="reboot" Foreground="#FF4B4B"/>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- TERMINAL CONSOLE SCREEN -->
+                    <ScrollViewer Grid.Row="2" x:Name="ConsoleScrollViewer" Background="Transparent" Padding="18,14" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto" IsVisible="{Binding IsConsoleVisible}">
+                        <ItemsControl ItemsSource="{Binding ConsoleLogs}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:ConsoleLogEntry">
+                                    <StackPanel Margin="0,2">
+                                        <!-- Standard Log -->
+                                        <TextBlock Text="{Binding Text}" Foreground="{Binding Color}" FontFamily="avares://ui_avalonia/Assets/JetBrains_Mono/static#JetBrains Mono" FontSize="12" IsVisible="{Binding !IsCommand}" TextWrapping="Wrap"/>
+                                        
+                                        <!-- Command Input Entry -->
+                                        <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding IsCommand}">
+                                            <TextBlock Text="{Binding PromptUser}" Foreground="#00FF9D" FontFamily="avares://ui_avalonia/Assets/JetBrains_Mono/static#JetBrains Mono" FontSize="12" FontWeight="Bold"/>
+                                            <TextBlock Text="{Binding CommandText}" Foreground="#FFFFFF" FontFamily="avares://ui_avalonia/Assets/JetBrains_Mono/static#JetBrains Mono" FontSize="12" FontWeight="Bold"/>
+                                        </StackPanel>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+
+                    <!-- BANDWIDTH MONITOR SCREEN -->
+                    <ScrollViewer Grid.Row="2" Background="Transparent" Padding="20" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto" IsVisible="{Binding IsBandwidthVisible}">
+                        <StackPanel Spacing="16">
+                            
+                            <!-- WAN Interface Selector -->
+                            <Border Background="{DynamicResource SshCardBg}" BorderBrush="{DynamicResource SshCardBorder}" BorderThickness="1" CornerRadius="10" Padding="14">
+                                <Grid ColumnDefinitions="Auto, 160, *">
+                                    <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                                        <ic:SymbolIcon Symbol="NetworkCheck" FontSize="14" Foreground="{DynamicResource CyanAccent}" VerticalAlignment="Center"/>
+                                        <TextBlock Text="CỔNG MẠNG WAN:" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource SshTextSecondary}" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                    <TextBox Grid.Column="1" Classes="AuraInput" Text="{Binding WanInterface, Mode=TwoWay}" FontFamily="avares://ui_avalonia/Assets/JetBrains_Mono/static#JetBrains Mono" Margin="12,0" Height="32" Padding="8,4"/>
+                                    <TextBlock Grid.Column="2" Text="(Ví dụ: wan, eth1, pppoe-wan, br-lan)" FontSize="11" Foreground="{DynamicResource SshTextSecondary}" VerticalAlignment="Center"/>
+                                </Grid>
+                            </Border>
+
+                            <Grid ColumnDefinitions="*, *">
+                                <Border Grid.Column="0" Background="{DynamicResource SshCardBg}" BorderBrush="{DynamicResource SshCardBorder}" BorderThickness="1" CornerRadius="10" Padding="14" Margin="0,0,6,0">
+                                    <StackPanel Spacing="6">
+                                        <StackPanel Orientation="Horizontal" Spacing="6">
+                                            <ic:SymbolIcon Symbol="Desktop" FontSize="14" Foreground="{DynamicResource CyanAccent}" VerticalAlignment="Center"/>
+                                            <TextBlock Text="TẢI CPU ROUTER" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource SshTextSecondary}" LetterSpacing="1"/>
+                                        </StackPanel>
+                                        <TextBlock Text="{Binding CpuUsageText}" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource CyanAccent}" FontFamily="avares://ui_avalonia/Assets/JetBrains_Mono/static#JetBrains Mono"/>
+                                        <Border Background="{DynamicResource SshInputBg}" Height="6" CornerRadius="3" Margin="0,4,0,0">
+                                            <Border Background="{DynamicResource CyanAccent}" Width="{Binding CpuUsageWidth}" Height="6" CornerRadius="3" HorizontalAlignment="Left"/>
+                                        </Border>
+                                    </StackPanel>
+                                </Border>
+
+                                <Border Grid.Column="1" Background="{DynamicResource SshCardBg}" BorderBrush="{DynamicResource SshCardBorder}" BorderThickness="1" CornerRadius="10" Padding="14" Margin="6,0,0,0">
+                                    <StackPanel Spacing="6">
+                                        <StackPanel Orientation="Horizontal" Spacing="6">
+                                            <ic:SymbolIcon Symbol="DeveloperBoard" FontSize="14" Foreground="#00FF9D" VerticalAlignment="Center"/>
+                                            <TextBlock Text="RAM KHẢ DỤNG" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource SshTextSecondary}" LetterSpacing="1"/>
+                                        </StackPanel>
+                                        <TextBlock Text="{Binding RamUsageText}" FontSize="20" FontWeight="Bold" Foreground="#00FF9D" FontFamily="avares://ui_avalonia/Assets/JetBrains_Mono/static#JetBrains Mono"/>
+                                        <Border Background="{DynamicResource SshInputBg}" Height="6" CornerRadius="3" Margin="0,4,0,0">
+                                            <Border Background="#00FF9D" Width="{Binding RamUsageWidth}" Height="6" CornerRadius="3" HorizontalAlignment="Left"/>
+                                        </Border>
+                                    </StackPanel>
+                                </Border>
+                            </Grid>
+
+                            <Border Background="{DynamicResource SshCardBg}" BorderBrush="{DynamicResource SshCardBorder}" BorderThickness="1" CornerRadius="10" Padding="16">
+                                <StackPanel Spacing="12">
+                                    <Grid ColumnDefinitions="*, Auto">
+                                        <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="8">
+                                            <ic:SymbolIcon Symbol="ArrowTrending" FontSize="15" Foreground="{DynamicResource CyanAccent}" VerticalAlignment="Center"/>
+                                            <TextBlock Text="{Binding Local[router_traffic_chart]}" FontSize="13" FontWeight="Bold" Foreground="{DynamicResource SshTextPrimary}" VerticalAlignment="Center"/>
+                                        </StackPanel>
+                                        <TextBlock Grid.Column="1" Text="{Binding BandwidthSummaryText}" FontSize="11" Foreground="{DynamicResource CyanAccent}" FontFamily="avares://ui_avalonia/Assets/JetBrains_Mono/static#JetBrains Mono"/>
+                                    </Grid>
+                                    
+                                    <!-- Dynamic Real-time Chart Bars -->
+                                    <Border Background="{DynamicResource SshInputBg}" BorderBrush="{DynamicResource SshInputBorder}" BorderThickness="1" CornerRadius="8" Height="130" Padding="8">
+                                        <ItemsControl ItemsSource="{Binding ChartBarHeights}" VerticalAlignment="Bottom" Height="110">
+                                            <ItemsControl.ItemsPanel>
+                                                <ItemsPanelTemplate>
+                                                    <UniformGrid Columns="10" Rows="1" VerticalAlignment="Bottom" Height="110"/>
+                                                </ItemsPanelTemplate>
+                                            </ItemsControl.ItemsPanel>
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate x:DataType="x:Double">
+                                                    <Border Background="#3300D2FF" BorderBrush="{DynamicResource CyanAccent}" BorderThickness="0,1,0,0" Height="{Binding}" Margin="2,0" VerticalAlignment="Bottom"/>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                    </Border>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </ScrollViewer>
+
+                    <!-- TERMINAL INPUT BAR (BOTTOM ROUNDED CORNERS: 0,0,14,14) -->
+                    <Border Grid.Row="3" Background="{DynamicResource SshInputBg}" BorderBrush="{DynamicResource SshCardBorder}" BorderThickness="0,1,0,0" CornerRadius="0,0,14,14" Padding="14,12" IsVisible="{Binding IsConsoleVisible}">
+                        <Border Background="{DynamicResource SshConsoleBg}" BorderBrush="{DynamicResource SshInputBorder}" BorderThickness="1" CornerRadius="10" Padding="8,4">
+                            <Grid ColumnDefinitions="Auto, *, Auto">
+                                <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center" Margin="6,0,8,0">
+                                    <ic:SymbolIcon Symbol="ChevronRight" FontSize="13" Foreground="#00FF9D" VerticalAlignment="Center"/>
+                                    <TextBlock Text="{Binding PromptPrefix}" Foreground="#00FF9D" FontFamily="avares://ui_avalonia/Assets/JetBrains_Mono/static#JetBrains Mono" FontSize="12" FontWeight="Bold" VerticalAlignment="Center"/>
+                                </StackPanel>
+                                <TextBox Grid.Column="1" Text="{Binding CommandInput, Mode=TwoWay}" PlaceholderText="{Binding Local[router_ssh_terminal_placeholder]}" 
+                                         Background="Transparent" BorderThickness="0" Foreground="{DynamicResource SshTextPrimary}"
+                                         FontFamily="avares://ui_avalonia/Assets/JetBrains_Mono/static#JetBrains Mono" FontSize="12" VerticalAlignment="Center">
+                                    <TextBox.KeyBindings>
+                                        <KeyBinding Gesture="Enter" Command="{Binding SendCommand}"/>
+                                    </TextBox.KeyBindings>
+                                </TextBox>
+                                <Button Grid.Column="2" Command="{Binding SendCommand}" Classes="BtnPrimary" Height="32" Padding="14,0" VerticalAlignment="Center">
+                                    <StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Center">
+                                        <ic:SymbolIcon Symbol="Send" FontSize="13" VerticalAlignment="Center"/>
+                                        <TextBlock Text="{Binding Local[router_send]}" FontSize="11" VerticalAlignment="Center" FontWeight="Bold"/>
+                                    </StackPanel>
+                                </Button>
+                            </Grid>
+                        </Border>
+                    </Border>
+
+                </Grid>
+            </Border>
+        </Grid>
+
+        <!-- ================= 3. FOOTER STATUS BAR ================= -->
+        <Border Grid.Row="2" Background="{DynamicResource SshFooterBg}" BorderBrush="{DynamicResource SshCardBorder}" BorderThickness="0,1,0,0" Padding="28,10">
+            <Grid ColumnDefinitions="*, Auto">
+                <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="16" VerticalAlignment="Center">
+                    <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                        <Ellipse Width="8" Height="8" Fill="{Binding FooterStatusColor}"/>
+                        <TextBlock Text="{Binding FooterStatusText}" FontSize="12" Foreground="{DynamicResource SshTextSecondary}"/>
+                    </StackPanel>
+                    <Border Width="1" Height="12" Background="{DynamicResource SshCardBorder}"/>
+                    <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                        <ic:SymbolIcon Symbol="Globe" FontSize="13" Foreground="{DynamicResource SshTextSecondary}" VerticalAlignment="Center"/>
+                        <TextBlock Text="Target:" FontSize="12" Foreground="{DynamicResource SshTextSecondary}" VerticalAlignment="Center"/>
+                        <TextBlock Text="{Binding FooterTargetText}" FontSize="12" FontWeight="Bold" Foreground="{DynamicResource SshTextPrimary}" FontFamily="avares://ui_avalonia/Assets/JetBrains_Mono/static#JetBrains Mono" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </StackPanel>
+
+                <TextBlock Grid.Column="1" Text="AuraLink SSH Engine (OpenSSH Compatible)" FontSize="11" FontFamily="avares://ui_avalonia/Assets/JetBrains_Mono/static#JetBrains Mono" Foreground="{DynamicResource SshTextSecondary}" VerticalAlignment="Center"/>
+            </Grid>
+        </Border>
+
+    </Grid>
+</UserControl>

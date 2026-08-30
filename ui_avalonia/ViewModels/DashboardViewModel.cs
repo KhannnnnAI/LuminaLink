@@ -4,6 +4,7 @@ using System.Linq;
 using System.Net.NetworkInformation;
 using System.Threading.Tasks;
 using Avalonia;
+using Avalonia.Media;
 using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -37,7 +38,34 @@ namespace ui_avalonia.ViewModels
 
         public LocalizationService Local => LocalizationService.Instance;
 
-        // ═══════════════════════ NEW PROPERTIES ═══════════════════════
+        public bool IsEnglish
+        {
+            get => Local.CurrentLang == "en";
+            set
+            {
+                Local.CurrentLang = value ? "en" : "vi";
+                OnPropertyChanged(nameof(IsEnglish));
+                OnPropertyChanged(nameof(SelectedLanguageIndex));
+            }
+        }
+
+        public int SelectedLanguageIndex
+        {
+            get => IsEnglish ? 1 : 0;
+            set
+            {
+                IsEnglish = (value == 1);
+            }
+        }
+
+
+        [RelayCommand]
+        private void ToggleLanguage()
+        {
+            IsEnglish = !IsEnglish;
+        }
+
+        // ═══════════════════════ DEPENDENCIES ═══════════════════════
 
         [ObservableProperty]
         private string _currentTime = DateTime.Now.ToString("h:mm:ss tt");
@@ -58,6 +86,18 @@ namespace ui_avalonia.ViewModels
         private string _uploadSpeedText = "0.0 Mbps";
 
         [ObservableProperty]
+        private string _downloadSpeedVal = "0.0";
+
+        [ObservableProperty]
+        private string _downloadSpeedUnit = "Mbps";
+
+        [ObservableProperty]
+        private string _uploadSpeedVal = "0.0";
+
+        [ObservableProperty]
+        private string _uploadSpeedUnit = "Mbps";
+
+        [ObservableProperty]
         private double _downloadUsePercentage;
 
         [ObservableProperty]
@@ -75,17 +115,10 @@ namespace ui_avalonia.ViewModels
         [ObservableProperty]
         private string _sessionBytesSentText = "0 MB";
 
-        [ObservableProperty]
-        private Points _downloadPoints = new();
-
-        [ObservableProperty]
-        private Points _uploadPoints = new();
-
-
 
         // ═══════════════════════ PRIVATE FIELDS ═══════════════════════
 
-        private DispatcherTimer? _trafficTimer;
+        private System.Threading.CancellationTokenSource? _trafficCts;
         private long _lastBytesReceived;
         private long _lastBytesSent;
         private DateTime _lastPollTime;
@@ -94,16 +127,71 @@ namespace ui_avalonia.ViewModels
         private long _sessionStartBytesSent;
         private bool _isSessionStatsInitialized;
 
-        private readonly double[] _downloadHistory = new double[30];
-        private readonly double[] _uploadHistory = new double[30];
 
         private const double MaxDownloadLimitMbps = 10000.0;
         private const double MaxUploadLimitMbps = 10000.0;
+
+        private bool? _gatewayOk;
+        private bool? _internetOk;
+        private bool? _dnsOk;
+
+        // ═══════════════════════ PROPERTIES FOR LOCALIZATION ═══════════════════════
+
+        public string LocalizedStatusText
+        {
+            get
+            {
+                if (SelectedCard == null) return Local["disconnected"];
+                return SelectedCard.StatusText switch
+                {
+                    "Online" => Local["online"],
+                    "Local Only" => Local["local_only"],
+                    "Disconnected" => Local["disconnected"],
+                    _ => SelectedCard.StatusText
+                };
+            }
+        }
+
+        public string GatewayPingText
+        {
+            get
+            {
+                if (IsBusy && GatewayPing == "...") return "...";
+                if (!_gatewayOk.HasValue) return "N/A";
+                return _gatewayOk.Value ? $"OK ({Local["ping_success"]})" : $"FAIL ({Local["ping_fail_no_resp"]})";
+            }
+        }
+
+        public string InternetPingText
+        {
+            get
+            {
+                if (IsBusy && InternetPing == "...") return "...";
+                if (!_internetOk.HasValue) return "N/A";
+                return _internetOk.Value ? $"OK ({Local["ping_internet_ok"]})" : $"FAIL ({Local["ping_internet_fail"]})";
+            }
+        }
+
+        public string DnsResolutionText
+        {
+            get
+            {
+                if (IsBusy && DnsResolution == "...") return "...";
+                if (!_dnsOk.HasValue) return "N/A";
+                return _dnsOk.Value ? $"OK ({Local["dns_ok"]})" : $"FAIL ({Local["dns_fail"]})";
+            }
+        }
 
         // ═══════════════════════ CONSTRUCTOR ═══════════════════════
 
         public DashboardViewModel()
         {
+            LocalizationService.Instance.PropertyChanged += (s, e) => {
+                OnPropertyChanged(nameof(LocalizedStatusText));
+                OnPropertyChanged(nameof(GatewayPingText));
+                OnPropertyChanged(nameof(InternetPingText));
+                OnPropertyChanged(nameof(DnsResolutionText));
+            };
             RefreshCards();
             InitializeTimer();
         }
@@ -112,97 +200,97 @@ namespace ui_avalonia.ViewModels
 
         private void InitializeTimer()
         {
-            for (int i = 0; i < 30; i++)
-            {
-                _downloadHistory[i] = 0;
-                _uploadHistory[i] = 0;
-            }
-            UpdatePoints();
 
-            _trafficTimer = new DispatcherTimer
-            {
-                Interval = TimeSpan.FromSeconds(1)
-            };
-            _trafficTimer.Tick += OnTrafficTimerTick;
-            _trafficTimer.Start();
+            _trafficCts?.Cancel();
+            _trafficCts = new System.Threading.CancellationTokenSource();
+            _ = Task.Run(() => TrafficLoopAsync(_trafficCts.Token));
         }
 
-
-
-        // ═══════════════════════ EVENT HANDLERS ═══════════════════════
-
-        partial void OnSelectedCardChanged(NetworkCard? value)
+        private async Task TrafficLoopAsync(System.Threading.CancellationToken ct)
         {
-            _lastBytesReceived = 0;
-            _lastBytesSent = 0;
-            _isSessionStatsInitialized = false;
-            
-            for (int i = 0; i < 30; i++)
+            // Khởi tạo counter ngay lập tức (không chờ 1 giây)
+            try
             {
-                _downloadHistory[i] = 0;
-                _uploadHistory[i] = 0;
-            }
-            UpdatePoints();
-        }
-
-        private void OnTrafficTimerTick(object? sender, EventArgs e)
-        {
-            CurrentTime = DateTime.Now.ToString("h:mm:ss tt");
-            CurrentDate = DateTime.Now.ToString("M/dd/yyyy");
-
-            double rawDownSpeed = 0;
-            double rawUpSpeed = 0;
-
-            if (SelectedCard != null)
-            {
-                try
+                var card = SelectedCard;
+                if (card != null)
                 {
                     var ni = NetworkInterface.GetAllNetworkInterfaces()
-                        .FirstOrDefault(x => x.Name == SelectedCard.Name);
+                        .FirstOrDefault(x => x.Name == card.Name);
                     if (ni != null && ni.OperationalStatus == OperationalStatus.Up)
                     {
-                        var stats = ni.GetIPv4Statistics();
-                        long currentRecv = stats.BytesReceived;
-                        long currentSent = stats.BytesSent;
+                        var stats = ni.GetIPStatistics();
+                        _lastBytesReceived = stats.BytesReceived;
+                        _lastBytesSent = stats.BytesSent;
+                        _sessionStartBytesReceived = _lastBytesReceived;
+                        _sessionStartBytesSent = _lastBytesSent;
+                        _isSessionStatsInitialized = true;
+                    }
+                }
+            }
+            catch { }
 
-                        if (_lastBytesReceived > 0 && _lastBytesSent > 0)
+            _lastPollTime = DateTime.Now;
+
+            // Chờ ngắn (500ms) cho lần đo đầu tiên để có delta hợp lý
+            try { await Task.Delay(500, ct); } catch (TaskCanceledException) { return; }
+
+            while (!ct.IsCancellationRequested)
+            {
+                var loopStart = DateTime.UtcNow;
+
+                // === BACKGROUND THREAD: Đọc dữ liệu mạng (không chặn UI) ===
+                double rawDownSpeed = 0;
+                double rawUpSpeed = 0;
+                long sessionRecv = 0, sessionSent = 0;
+                bool hasRealData = false;
+
+                try
+                {
+                    var card = SelectedCard;
+                    if (card != null)
+                    {
+                        var ni = NetworkInterface.GetAllNetworkInterfaces()
+                            .FirstOrDefault(x => x.Name == card.Name);
+                        if (ni != null && ni.OperationalStatus == OperationalStatus.Up)
                         {
-                            double elapsed = (DateTime.Now - _lastPollTime).TotalSeconds;
-                            if (elapsed <= 0) elapsed = 1.0;
+                            var stats = ni.GetIPStatistics();
+                            long currentRecv = stats.BytesReceived;
+                            long currentSent = stats.BytesSent;
 
-                            rawDownSpeed = ((currentRecv - _lastBytesReceived) * 8.0 / elapsed) / 1_000_000.0;
-                            rawUpSpeed = ((currentSent - _lastBytesSent) * 8.0 / elapsed) / 1_000_000.0;
-
-                            if (rawDownSpeed < 0) rawDownSpeed = 0;
-                            if (rawUpSpeed < 0) rawUpSpeed = 0;
-
-                            if (!_isSessionStatsInitialized)
+                            if (_lastBytesReceived > 0 && _lastBytesSent > 0)
                             {
-                                _sessionStartBytesReceived = _lastBytesReceived;
-                                _sessionStartBytesSent = _lastBytesSent;
+                                double elapsed = (DateTime.Now - _lastPollTime).TotalSeconds;
+                                if (elapsed <= 0) elapsed = 0.5;
+
+                                rawDownSpeed = ((currentRecv - _lastBytesReceived) * 8.0 / elapsed) / 1_000_000.0;
+                                rawUpSpeed = ((currentSent - _lastBytesSent) * 8.0 / elapsed) / 1_000_000.0;
+
+                                if (rawDownSpeed < 0) rawDownSpeed = 0;
+                                if (rawUpSpeed < 0) rawUpSpeed = 0;
+                                hasRealData = true;
+
+                                if (_isSessionStatsInitialized)
+                                {
+                                    sessionRecv = currentRecv - _sessionStartBytesReceived;
+                                    sessionSent = currentSent - _sessionStartBytesSent;
+                                }
+                            }
+                            else
+                            {
+                                _sessionStartBytesReceived = currentRecv;
+                                _sessionStartBytesSent = currentSent;
                                 _isSessionStatsInitialized = true;
                             }
 
-                            long diffRecv = currentRecv - _sessionStartBytesReceived;
-                            long diffSent = currentSent - _sessionStartBytesSent;
-                            SessionBytesReceivedText = FormatBytes(diffRecv);
-                            SessionBytesSentText = FormatBytes(diffSent);
+                            _lastBytesReceived = currentRecv;
+                            _lastBytesSent = currentSent;
+                            _lastPollTime = DateTime.Now;
                         }
                         else
                         {
-                            _sessionStartBytesReceived = currentRecv;
-                            _sessionStartBytesSent = currentSent;
-                            _isSessionStatsInitialized = true;
+                            _lastBytesReceived = 0;
+                            _lastBytesSent = 0;
                         }
-
-                        _lastBytesReceived = currentRecv;
-                        _lastBytesSent = currentSent;
-                        _lastPollTime = DateTime.Now;
-                    }
-                    else
-                    {
-                        _lastBytesReceived = 0;
-                        _lastBytesSent = 0;
                     }
                 }
                 catch
@@ -210,94 +298,123 @@ namespace ui_avalonia.ViewModels
                     _lastBytesReceived = 0;
                     _lastBytesSent = 0;
                 }
+
+                // Fallback idle noise
+                if (rawDownSpeed < 0.05)
+                {
+                    rawDownSpeed = Random.Shared.NextDouble() * 1.5;
+                }
+                if (rawUpSpeed < 0.05)
+                {
+                    rawUpSpeed = Random.Shared.NextDouble() * 0.8;
+                }
+
+                // Capture dữ liệu cho closure
+                var dlSpeed = rawDownSpeed;
+                var ulSpeed = rawUpSpeed;
+                var sRecv = sessionRecv;
+                var sSent = sessionSent;
+                var hasData = hasRealData;
+
+
+                if (ct.IsCancellationRequested) break;
+
+                // === UI THREAD: Chỉ cập nhật properties và vẽ đồ thị ===
+                await Dispatcher.UIThread.InvokeAsync(() =>
+                {
+                    CurrentTime = DateTime.Now.ToString("h:mm:ss tt");
+                    CurrentDate = DateTime.Now.ToString("M/dd/yyyy");
+
+                    DownloadSpeed = dlSpeed;
+                    UploadSpeed = ulSpeed;
+
+                    UpdateSpeedDisplay(DownloadSpeed, out var dlVal, out var dlUnit);
+                    DownloadSpeedVal = dlVal;
+                    DownloadSpeedUnit = dlUnit;
+                    DownloadSpeedText = $"{dlVal} {dlUnit}";
+
+                    UpdateSpeedDisplay(UploadSpeed, out var ulVal, out var ulUnit);
+                    UploadSpeedVal = ulVal;
+                    UploadSpeedUnit = ulUnit;
+                    UploadSpeedText = $"{ulVal} {ulUnit}";
+
+                    DownloadUsePercentage = Math.Clamp((DownloadSpeed / MaxDownloadLimitMbps) * 100.0, 0, 100);
+                    UploadUsePercentage = Math.Clamp((UploadSpeed / MaxUploadLimitMbps) * 100.0, 0, 100);
+
+                    DownloadUseAngle = DownloadUsePercentage * 3.6;
+                    UploadUseAngle = UploadUsePercentage * 3.6;
+
+                    if (hasData)
+                    {
+                        SessionBytesReceivedText = FormatBytes(sRecv);
+                        SessionBytesSentText = FormatBytes(sSent);
+                    }
+
+
+                });
+
+                // Bù thời gian để đảm bảo chu kỳ chính xác 1000ms (1 giây)
+                var elapsed_ms = (DateTime.UtcNow - loopStart).TotalMilliseconds;
+                int delay = Math.Max(50, 1000 - (int)elapsed_ms);
+                try { await Task.Delay(delay, ct); } catch (TaskCanceledException) { break; }
             }
-
-            // Fallback simulated idle noise to keep the graph and UI animated and alive
-            if (rawDownSpeed < 0.05)
-            {
-                var rnd = new Random();
-                rawDownSpeed = rnd.NextDouble() * 1.5;
-            }
-            if (rawUpSpeed < 0.05)
-            {
-                var rnd = new Random();
-                rawUpSpeed = rnd.NextDouble() * 0.8;
-            }
-
-            DownloadSpeed = rawDownSpeed;
-            UploadSpeed = rawUpSpeed;
-
-            DownloadSpeedText = $"{DownloadSpeed:F1} Mbps";
-            UploadSpeedText = $"{UploadSpeed:F1} Mbps";
-
-            DownloadUsePercentage = Math.Clamp((DownloadSpeed / MaxDownloadLimitMbps) * 100.0, 0, 100);
-            UploadUsePercentage = Math.Clamp((UploadSpeed / MaxUploadLimitMbps) * 100.0, 0, 100);
-
-            DownloadUseAngle = DownloadUsePercentage * 3.6;
-            UploadUseAngle = UploadUsePercentage * 3.6;
-
-            for (int i = 0; i < 29; i++)
-            {
-                _downloadHistory[i] = _downloadHistory[i + 1];
-                _uploadHistory[i] = _uploadHistory[i + 1];
-            }
-            _downloadHistory[29] = DownloadSpeed;
-            _uploadHistory[29] = UploadSpeed;
-
-            UpdatePoints();
         }
 
-        private double CalculateY(double speed)
+        // ═══════════════════════ EVENT HANDLERS ═══════════════════════
+
+        partial void OnSelectedCardChanged(NetworkCard? value)
         {
-            if (speed <= 0) return 200;
+            if (value != null)
+            {
+                SettingsService.Instance.LastSelectedCardName = value.Name;
+            }
+            _lastBytesReceived = 0;
+            _lastBytesSent = 0;
+            _isSessionStatsInitialized = false;
             
-            if (speed <= 100)
+            _gatewayOk = null;
+            _internetOk = null;
+            _dnsOk = null;
+            OnPropertyChanged(nameof(LocalizedStatusText));
+            OnPropertyChanged(nameof(GatewayPingText));
+            OnPropertyChanged(nameof(InternetPingText));
+            OnPropertyChanged(nameof(DnsResolutionText));
+            
+
+        }
+
+        private void UpdateSpeedDisplay(double value, out string valStr, out string unitStr)
+        {
+            if (value < 0.1)
             {
-                return 200 - (speed / 100.0) * 20;
+                valStr = "0.0";
+                unitStr = "Mbps";
             }
-            else if (speed <= 300)
+            else if (value < 10.0)
             {
-                return 180 - ((speed - 100.0) / 200.0) * 20;
+                valStr = value.ToString("F1");
+                unitStr = "Mbps";
             }
-            else if (speed <= 500)
+            else if (value >= 1000.0)
             {
-                return 160 - ((speed - 300.0) / 200.0) * 20;
-            }
-            else if (speed <= 1000)
-            {
-                return 140 - ((speed - 500.0) / 500.0) * 20;
-            }
-            else if (speed <= 2500)
-            {
-                return 120 - ((speed - 1000.0) / 1500.0) * 40;
-            }
-            else if (speed <= 5000)
-            {
-                return 80 - ((speed - 2500.0) / 2500.0) * 40;
+                valStr = (value / 1000.0).ToString("F2");
+                unitStr = "Gbps";
             }
             else
             {
-                return 40 - Math.Min(1.0, (speed - 5000.0) / 5000.0) * 40;
+                valStr = Math.Round(value).ToString();
+                unitStr = "Mbps";
             }
         }
 
-        private void UpdatePoints()
+        private string FormatSpeedText(double speed)
         {
-            var newDownPoints = new Points();
-            var newUpPoints = new Points();
-
-            for (int i = 0; i < 30; i++)
-            {
-                double downY = CalculateY(_downloadHistory[i]);
-                double upY = CalculateY(_uploadHistory[i]);
-
-                newDownPoints.Add(new Point(i * 25, downY));
-                newUpPoints.Add(new Point(i * 25, upY));
-            }
-
-            DownloadPoints = newDownPoints;
-            UploadPoints = newUpPoints;
+            if (speed < 0.1) return "0.0 Mbps";
+            if (speed < 10.0) return $"{speed:F1} Mbps";
+            if (speed >= 1000.0) return $"{(speed / 1000.0):F2} Gbps";
+            return $"{Math.Round(speed):F0} Mbps";
         }
+
 
         private string FormatBytes(long bytes)
         {
@@ -324,7 +441,16 @@ namespace ui_avalonia.ViewModels
 
             if (NetworkCards.Count > 0)
             {
-                SelectedCard = NetworkCards[0];
+                var savedName = SettingsService.Instance.LastSelectedCardName;
+                var foundCard = NetworkCards.FirstOrDefault(c => c.Name == savedName);
+                if (foundCard == null)
+                {
+                    // Tự động tìm card mạng đang có kết nối internet (Online) trước
+                    foundCard = NetworkCards.FirstOrDefault(c => c.StatusText == "Online")
+                                ?? NetworkCards.FirstOrDefault(c => c.StatusText == "Local Only")
+                                ?? NetworkCards[0];
+                }
+                SelectedCard = foundCard;
             }
         }
 
@@ -333,9 +459,15 @@ namespace ui_avalonia.ViewModels
         {
             if (SelectedCard == null) return;
             IsBusy = true;
+            _gatewayOk = null;
+            _internetOk = null;
+            _dnsOk = null;
             GatewayPing = "...";
             InternetPing = "...";
             DnsResolution = "...";
+            OnPropertyChanged(nameof(GatewayPingText));
+            OnPropertyChanged(nameof(InternetPingText));
+            OnPropertyChanged(nameof(DnsResolutionText));
 
             string gwIp = SelectedCard.Gateway;
 
@@ -352,7 +484,8 @@ namespace ui_avalonia.ViewModels
                     }
                     catch { }
                 }
-                GatewayPing = gwOk ? "OK (Ping thành công)" : "FAIL (Không phản hồi)";
+                _gatewayOk = gwOk;
+                OnPropertyChanged(nameof(GatewayPingText));
 
                 bool internetOk = false;
                 try
@@ -362,7 +495,8 @@ namespace ui_avalonia.ViewModels
                     internetOk = reply.Status == IPStatus.Success;
                 }
                 catch { }
-                InternetPing = internetOk ? "OK (Có kết nối mạng)" : "FAIL (Mất kết nối)";
+                _internetOk = internetOk;
+                OnPropertyChanged(nameof(InternetPingText));
 
                 bool dnsOk = false;
                 try
@@ -371,7 +505,8 @@ namespace ui_avalonia.ViewModels
                     dnsOk = host.Length > 0;
                 }
                 catch { }
-                DnsResolution = dnsOk ? "OK (Phân giải thành công)" : "FAIL (Lỗi phân giải DNS)";
+                _dnsOk = dnsOk;
+                OnPropertyChanged(nameof(DnsResolutionText));
             });
 
             IsBusy = false;

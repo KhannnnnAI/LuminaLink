@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AuraLink Traffic Monitor - 10Gbps Edition</title>
+    <!-- Tailwind CSS cho Giao diện -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js cho Biểu đồ -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Font Inter chuẩn Enterprise -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #111216; /* Nền tối đậm */
+            color: #E2E8F0;
+        }
+        .glass-card {
+            background: rgba(26, 27, 33, 0.8);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+        .stat-value {
+            font-variant-numeric: tabular-nums;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-6">
+
+    <!-- Card Container -->
+    <div class="glass-card rounded-2xl w-full max-w-5xl p-6 relative overflow-hidden">
+        
+        <!-- Hiệu ứng Glow nền mờ sau Card -->
+        <div class="absolute -top-24 -left-24 w-64 h-64 bg-cyan-500 rounded-full mix-blend-screen filter blur-[100px] opacity-20"></div>
+        <div class="absolute -bottom-24 -right-24 w-64 h-64 bg-purple-500 rounded-full mix-blend-screen filter blur-[100px] opacity-20"></div>
+
+        <!-- Header & Thống kê trực tiếp -->
+        <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 relative z-10">
+            <div>
+                <h2 class="text-2xl font-bold tracking-tight text-white flex items-center gap-2">
+                    <svg class="w-6 h-6 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+                    Giám Sát Lưu Lượng (10 Gbps)
+                </h2>
+                <p class="text-sm text-gray-400 mt-1">Giao diện mạng: <span class="text-cyan-400 font-medium">10G SFP+ (Mellanox ConnectX)</span></p>
+            </div>
+
+            <div class="flex gap-6 mt-4 md:mt-0">
+                <!-- Thẻ Download -->
+                <div class="flex items-center gap-3 bg-gray-800/50 px-4 py-2 rounded-lg border border-gray-700/50">
+                    <div class="w-10 h-10 rounded-full bg-cyan-500/20 flex items-center justify-center">
+                        <svg class="w-5 h-5 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3"></path></svg>
+                    </div>
+                    <div>
+                        <p class="text-xs text-gray-400 font-medium uppercase tracking-wider">Download</p>
+                        <p class="text-lg font-bold text-white stat-value">
+                            <span id="dlSpeed">0.0</span> <span id="dlUnit" class="text-sm font-medium text-gray-500">Mbps</span>
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Thẻ Upload -->
+                <div class="flex items-center gap-3 bg-gray-800/50 px-4 py-2 rounded-lg border border-gray-700/50">
+                    <div class="w-10 h-10 rounded-full bg-purple-500/20 flex items-center justify-center">
+                        <svg class="w-5 h-5 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 10l7-7m0 0l7 7m-7-7v18"></path></svg>
+                    </div>
+                    <div>
+                        <p class="text-xs text-gray-400 font-medium uppercase tracking-wider">Upload</p>
+                        <p class="text-lg font-bold text-white stat-value">
+                            <span id="ulSpeed">0.0</span> <span id="ulUnit" class="text-sm font-medium text-gray-500">Mbps</span>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Biểu đồ Chart.js -->
+        <div class="relative w-full h-[400px] z-10">
+            <canvas id="trafficChart"></canvas>
+        </div>
+    </div>
+
+    <script>
+        const MAX_DATA_POINTS = 60;
+        
+        // Cài mức 10 làm điểm đáy để trục Logarit hoạt động không bị lỗi (Log(0) là vô cực)
+        let labels = Array.from({length: MAX_DATA_POINTS}, (_, i) => '');
+        let downloadData = Array.from({length: MAX_DATA_POINTS}, () => 10);
+        let uploadData = Array.from({length: MAX_DATA_POINTS}, () => 10);
+
+        const ctx = document.getElementById('trafficChart').getContext('2d');
+
+        const dlGradient = ctx.createLinearGradient(0, 0, 0, 400);
+        dlGradient.addColorStop(0, 'rgba(0, 210, 255, 0.4)');
+        dlGradient.addColorStop(1, 'rgba(0, 210, 255, 0.0)');
+
+        const ulGradient = ctx.createLinearGradient(0, 0, 0, 400);
+        ulGradient.addColorStop(0, 'rgba(184, 45, 226, 0.4)');
+        ulGradient.addColorStop(1, 'rgba(184, 45, 226, 0.0)');
+
+        const config = {
+            type: 'line',
+            data: {
+                labels: labels,
+                datasets: [
+                    {
+                        label: 'Download',
+                        data: downloadData,
+                        borderColor: '#00D2FF',
+                        backgroundColor: dlGradient,
+                        borderWidth: 2,
+                        pointRadius: 0,
+                        pointHoverRadius: 6,
+                        pointHoverBackgroundColor: '#00D2FF',
+                        pointHoverBorderColor: '#FFF',
+                        pointHoverBorderWidth: 2,
+                        fill: true,
+                        tension: 0.4 
+                    },
+                    {
+                        label: 'Upload',
+                        data: uploadData,
+                        borderColor: '#B82DE2',
+                        backgroundColor: ulGradient,
+                        borderWidth: 2,
+                        pointRadius: 0,
+                        pointHoverRadius: 6,
+                        pointHoverBackgroundColor: '#B82DE2',
+                        pointHoverBorderColor: '#FFF',
+                        pointHoverBorderWidth: 2,
+                        fill: true,
+                        tension: 0.4
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                interaction: {
+                    mode: 'index',
+                    intersect: false,
+                },
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        backgroundColor: 'rgba(17, 18, 22, 0.9)',
+                        titleColor: '#8993A4',
+                        bodyColor: '#FFF',
+                        borderColor: 'rgba(255,255,255,0.1)',
+                        borderWidth: 1,
+                        padding: 12,
+                        boxPadding: 6,
+                        usePointStyle: true,
+                        callbacks: {
+                            label: function(context) {
+                                let val = context.parsed.y;
+                                if (val <= 10) return ` ${context.dataset.label}: 0 Mbps`;
+                                if (val >= 1000) return ` ${context.dataset.label}: ${(val/1000).toFixed(2)} Gbps`;
+                                return ` ${context.dataset.label}: ${Math.round(val)} Mbps`;
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    x: {
+                        grid: { display: false, drawBorder: false },
+                        ticks: { display: false }
+                    },
+                    y: {
+                        // SỬ DỤNG TRỤC LOGARIT (ĐỂ HIỂN THỊ CHUẨN 10Gbps)
+                        type: 'logarithmic',
+                        min: 10,     // Đáy biểu đồ
+                        max: 10000,  // Trần biểu đồ (10,000 Mbps = 10 Gbps)
+                        grid: {
+                            color: 'rgba(255, 255, 255, 0.05)',
+                            drawBorder: false,
+                            tickLength: 0
+                        },
+                        // ÉP BUỘC VẼ CÁC ĐƯỜNG CHỈ NẰM NGANG CHÍNH XÁC NHƯ ẢNH
+                        afterBuildTicks: function(scale) {
+                            scale.ticks = [
+                                { value: 10 },    // Mức 0 ẩn
+                                { value: 100 },   // 100 Mbps
+                                { value: 300 },   // 300 Mbps
+                                { value: 500 },   // 500 Mbps
+                                { value: 1000 },  // 1 Gbps
+                                { value: 2500 },  // 2.5 Gbps
+                                { value: 5000 },  // 5 Gbps
+                                { value: 10000 }  // 10 Gbps
+                            ];
+                        },
+                        ticks: {
+                            color: '#64748B',
+                            font: { family: 'Inter', size: 11, weight: '500' },
+                            padding: 15,
+                            callback: function(value) {
+                                // TÙY CHỈNH CHỮ HIỂN THỊ BÊN TRỤC Y
+                                if (value === 10) return '';
+                                if (value === 100) return '100 Mbps';
+                                if (value === 300) return '300 Mbps';
+                                if (value === 500) return '500 Mbps';
+                                if (value === 1000) return '1 Gbps';
+                                if (value === 2500) return '2.5 Gbps';
+                                if (value === 5000) return '5 Gbps';
+                                if (value === 10000) return '10 Gbps';
+                                return null;
+                            }
+                        }
+                    }
+                },
+                animation: { duration: 0 }
+            }
+        };
+
+        const trafficChart = new Chart(ctx, config);
+
+        let targetDl = 10;
+        let targetUl = 10;
+
+        setInterval(() => {
+            // Thuật toán giả lập băng thông 10Gbps
+            let chance = Math.random();
+            
+            // 5% cơ hội vọt lên mạng 10G (Spike 5Gbps -> 9Gbps)
+            if (chance > 0.95) {
+                targetDl = Math.floor(Math.random() * 4000) + 5000; 
+                targetUl = Math.floor(Math.random() * 2000) + 1000;
+            } 
+            // 15% cơ hội tải nặng (1Gbps -> 3Gbps)
+            else if (chance > 0.80) {
+                targetDl = Math.floor(Math.random() * 2000) + 1000;
+                targetUl = Math.floor(Math.random() * 500) + 100;
+            }
+            // 80% cơ hội lướt web bình thường (10Mbps -> 300Mbps)
+            else {
+                targetDl = Math.floor(Math.random() * 290) + 10;
+                targetUl = Math.floor(Math.random() * 90) + 10;
+            }
+
+            let currentDl = downloadData[downloadData.length - 1];
+            let currentUl = uploadData[uploadData.length - 1];
+            
+            let nextDl = currentDl + (targetDl - currentDl) * 0.15;
+            let nextUl = currentUl + (targetUl - currentUl) * 0.15;
+            
+            nextDl += (Math.random() * 40 - 20);
+            nextUl += (Math.random() * 20 - 10);
+
+            // Giữ mức đáy là 10 để tránh lỗi biểu đồ Logarit
+            nextDl = Math.max(10, nextDl);
+            nextUl = Math.max(10, nextUl);
+
+            downloadData.shift();
+            downloadData.push(nextDl);
+            
+            uploadData.shift();
+            uploadData.push(nextUl);
+
+            // Cập nhật số hiển thị to trên màn hình
+            updateStatDisplay('dlSpeed', 'dlUnit', nextDl);
+            updateStatDisplay('ulSpeed', 'ulUnit', nextUl);
+
+            trafficChart.update();
+
+        }, 100);
+
+        function updateStatDisplay(valId, unitId, value) {
+            const valEl = document.getElementById(valId);
+            const unitEl = document.getElementById(unitId);
+            
+            if (value <= 10) {
+                valEl.innerText = "0.0";
+                unitEl.innerText = "Mbps";
+            } else if (value >= 1000) {
+                valEl.innerText = (value / 1000).toFixed(2);
+                unitEl.innerText = "Gbps";
+            } else {
+                valEl.innerText = Math.round(value).toString();
+                unitEl.innerText = "Mbps";
+            }
+        }
+    </script>
+</body>
+</html>

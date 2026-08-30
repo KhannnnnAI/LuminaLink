@@ -72,7 +72,17 @@ namespace ui_avalonia.ViewModels
 
             if (NetworkCards.Count > 0)
             {
-                SelectedCard = NetworkCards[0];
+                var savedName = SettingsService.Instance.LastSelectedCardName;
+                var foundCard = NetworkCards.FirstOrDefault(c => c.Name == savedName);
+                SelectedCard = foundCard ?? NetworkCards[0];
+            }
+        }
+
+        partial void OnSelectedCardChanged(NetworkCard? value)
+        {
+            if (value != null)
+            {
+                SettingsService.Instance.LastSelectedCardName = value.Name;
             }
         }
 

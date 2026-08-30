@@ -4,86 +4,504 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:vm="using:ui_avalonia.ViewModels"
              xmlns:ic="using:FluentIcons.Avalonia"
-             mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="550"
+             mc:Ignorable="d" d:DesignWidth="1100" d:DesignHeight="750"
              x:Class="ui_avalonia.Views.HistorySettingsView"
-             x:DataType="vm:HistorySettingsViewModel">
+             x:DataType="vm:HistorySettingsViewModel"
+             Background="Transparent">
 
-  <Grid RowDefinitions="Auto, *, Auto" Margin="24,24,24,24" ClipToBounds="True">
-    <!-- Tiêu đề -->
-    <StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="10" Margin="0,0,0,15">
-      <ic:SymbolIcon Symbol="Settings" FontSize="24" Foreground="{DynamicResource SemiColorPrimary}" VerticalAlignment="Center"/>
-      <TextBlock Text="{Binding Local[menu_history]}" Theme="{StaticResource TitleTextBlock}" FontWeight="Bold" FontSize="24" VerticalAlignment="Center"/>
-    </StackPanel>
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.ThemeDictionaries>
+                <ResourceDictionary x:Key="Light">
+                    <SolidColorBrush x:Key="HistCardBg" Color="#FFFFFF"/>
+                    <SolidColorBrush x:Key="HistCardBorder" Color="#E2E8F0"/>
+                    <SolidColorBrush x:Key="HistInputBg" Color="#F8FAFC"/>
+                    <SolidColorBrush x:Key="HistInputBorder" Color="#CBD5E1"/>
+                    <SolidColorBrush x:Key="HistRowBg" Color="#F1F5F9"/>
+                    <SolidColorBrush x:Key="HistTextPrimary" Color="#0F172A"/>
+                    <SolidColorBrush x:Key="HistTextSecondary" Color="#64748B"/>
+                </ResourceDictionary>
+                <ResourceDictionary x:Key="Dark">
+                    <SolidColorBrush x:Key="HistCardBg" Color="#0D0E15"/>
+                    <SolidColorBrush x:Key="HistCardBorder" Color="#1E222D"/>
+                    <SolidColorBrush x:Key="HistInputBg" Color="#06070B"/>
+                    <SolidColorBrush x:Key="HistInputBorder" Color="#1E222D"/>
+                    <SolidColorBrush x:Key="HistRowBg" Color="#06080E"/>
+                    <SolidColorBrush x:Key="HistTextPrimary" Color="#FFFFFF"/>
+                    <SolidColorBrush x:Key="HistTextSecondary" Color="#94A3B8"/>
+                </ResourceDictionary>
+            </ResourceDictionary.ThemeDictionaries>
+        </ResourceDictionary>
+    </UserControl.Resources>
 
-    <!-- Cột bên trái: Lịch sử, Cột bên phải: Cài đặt -->
-    <Grid Grid.Row="1" ColumnDefinitions="2*, 20, 1.2*">
-      
-      <!-- Cột 1: Lịch sử logs -->
-      <Border Grid.Column="0" CornerRadius="8" Background="{DynamicResource SemiColorBackground2}" BorderBrush="{DynamicResource SemiColorBorder}" BorderThickness="1" Padding="20">
-        <Grid RowDefinitions="Auto, *, Auto">
-          <Grid Grid.Row="0" ColumnDefinitions="*, Auto" Margin="0,0,0,10">
-            <TextBlock Grid.Column="0" Text="{Binding Local[history_title]}" FontWeight="Bold" FontSize="16" Foreground="{DynamicResource SemiColorPrimary}" VerticalAlignment="Center"/>
-            <Button Grid.Column="1" Command="{Binding ClearHistoryLogsCommand}" Classes="Danger">
-              <StackPanel Orientation="Horizontal" Spacing="6">
-                <ic:SymbolIcon Symbol="Delete" FontSize="14" VerticalAlignment="Center"/>
-                <TextBlock Text="{Binding Local[history_clear]}" VerticalAlignment="Center"/>
-              </StackPanel>
-            </Button>
-          </Grid>
+    <UserControl.Styles>
+        <!-- Standard Card Style -->
+        <Style Selector="Border.Card">
+            <Setter Property="Background" Value="{DynamicResource HistCardBg}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource HistCardBorder}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="14"/>
+            <Setter Property="Transitions">
+                <Transitions>
+                    <BrushTransition Property="BorderBrush" Duration="0:0:0.25"/>
+                </Transitions>
+            </Setter>
+        </Style>
+        <Style Selector="Border.Card:pointerover">
+            <Setter Property="BorderBrush" Value="#2E3646"/>
+        </Style>
 
-          <!-- Danh sách log -->
-          <ListBox Grid.Row="1" ItemsSource="{Binding LogEntries}" Background="{DynamicResource SemiColorBackground1}" BorderBrush="{DynamicResource SemiColorBorder}" BorderThickness="1" CornerRadius="6">
-            <ListBox.ItemTemplate>
-              <DataTemplate>
-                <TextBlock Text="{Binding}" FontSize="12" FontFamily="Consolas, monospace" Margin="4"/>
-              </DataTemplate>
-            </ListBox.ItemTemplate>
-          </ListBox>
+        <!-- Standard Form Inputs -->
+        <Style Selector="TextBox.AuraInput">
+            <Setter Property="Background" Value="{DynamicResource HistInputBg}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource HistInputBorder}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Foreground" Value="{DynamicResource HistTextPrimary}"/>
+            <Setter Property="CornerRadius" Value="8"/>
+            <Setter Property="Padding" Value="10,6"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Transitions">
+                <Transitions>
+                    <BrushTransition Property="BorderBrush" Duration="0:0:0.2"/>
+                </Transitions>
+            </Setter>
+        </Style>
+        <Style Selector="TextBox.AuraInput:focus /template/ Border#PART_BorderElement">
+            <Setter Property="BorderBrush" Value="{DynamicResource CyanAccent}"/>
+            <Setter Property="Background" Value="{DynamicResource HistInputBg}"/>
+        </Style>
 
-          <!-- File path log -->
-          <StackPanel Grid.Row="2" Margin="0,10,0,0" Spacing="2">
-            <TextBlock Text="Đường dẫn tệp log:" FontSize="10" Foreground="{DynamicResource SemiColorText2}"/>
-            <TextBlock Text="{Binding LogPath}" FontSize="10" Foreground="{DynamicResource SemiColorText1}" TextWrapping="Wrap"/>
-          </StackPanel>
+        <!-- Action Buttons -->
+        <Style Selector="Button.BtnAction">
+            <Setter Property="Background" Value="{DynamicResource HistInputBg}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource HistInputBorder}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Foreground" Value="{DynamicResource HistTextPrimary}"/>
+            <Setter Property="CornerRadius" Value="8"/>
+            <Setter Property="Padding" Value="10,6"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Transitions">
+                <Transitions>
+                    <BrushTransition Property="Background" Duration="0:0:0.2"/>
+                    <BrushTransition Property="BorderBrush" Duration="0:0:0.2"/>
+                </Transitions>
+            </Setter>
+        </Style>
+        <Style Selector="Button.BtnAction:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="#1500D2FF"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource CyanAccent}"/>
+        </Style>
+
+        <!-- Primary Glow Button -->
+        <Style Selector="Button.BtnPrimary">
+            <Setter Property="Background" Value="#1A00D2FF"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource CyanAccent}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Foreground" Value="{DynamicResource CyanAccent}"/>
+            <Setter Property="CornerRadius" Value="8"/>
+            <Setter Property="Padding" Value="12,6"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Transitions">
+                <Transitions>
+                    <BrushTransition Property="Background" Duration="0:0:0.2"/>
+                </Transitions>
+            </Setter>
+        </Style>
+        <Style Selector="Button.BtnPrimary:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="#3300D2FF"/>
+        </Style>
+
+        <!-- Danger Button -->
+        <Style Selector="Button.BtnDanger">
+            <Setter Property="Background" Value="#1AFF4B4B"/>
+            <Setter Property="BorderBrush" Value="#66FF4B4B"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Foreground" Value="#FF4B4B"/>
+            <Setter Property="CornerRadius" Value="8"/>
+            <Setter Property="Padding" Value="10,6"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Transitions">
+                <Transitions>
+                    <BrushTransition Property="Background" Duration="0:0:0.2"/>
+                </Transitions>
+            </Setter>
+        </Style>
+        <Style Selector="Button.BtnDanger:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="#33FF4B4B"/>
+            <Setter Property="BorderBrush" Value="#FF4B4B"/>
+        </Style>
+
+        <!-- Icon-only Button -->
+        <Style Selector="Button.IconBtn">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="CornerRadius" Value="6"/>
+        </Style>
+        <Style Selector="Button.IconBtn:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="Transparent"/>
+        </Style>
+
+        <!-- Filter Tab Buttons -->
+        <Style Selector="Button.FilterPill">
+            <Setter Property="Background" Value="{DynamicResource HistInputBg}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource HistInputBorder}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Foreground" Value="{DynamicResource HistTextSecondary}"/>
+            <Setter Property="CornerRadius" Value="6"/>
+            <Setter Property="Padding" Value="10,5"/>
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+        <Style Selector="Button.FilterPillActive">
+            <Setter Property="Background" Value="#1A00D2FF"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource CyanAccent}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Foreground" Value="{DynamicResource CyanAccent}"/>
+            <Setter Property="CornerRadius" Value="6"/>
+            <Setter Property="Padding" Value="10,5"/>
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+    </UserControl.Styles>
+
+    <Grid RowDefinitions="Auto, *">
+        
+        <!-- ================= 1. HEADER TOP ================= -->
+        <Border Grid.Row="0" Background="{DynamicResource HistCardBg}" BorderBrush="{DynamicResource HistCardBorder}" BorderThickness="0,0,0,1" Padding="28,16">
+            <Grid ColumnDefinitions="Auto, *, Auto">
+                <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="14">
+                    <Border Width="44" Height="44" CornerRadius="12" Background="{DynamicResource HistInputBg}" BorderBrush="{DynamicResource HistInputBorder}" BorderThickness="1">
+                        <ic:SymbolIcon Symbol="Settings" FontSize="22" Foreground="{DynamicResource CyanAccent}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="{Binding Local[menu_history]}" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource HistTextPrimary}" LetterSpacing="0.5"/>
+                        <TextBlock Text="{Binding Local[history_subtitle]}" FontSize="12" Foreground="{DynamicResource HistTextSecondary}" Margin="0,2,0,0"/>
+                    </StackPanel>
+                </StackPanel>
+
+                <!-- NOTIFICATION TOAST -->
+                <Border Grid.Column="2" IsVisible="{Binding IsNotificationVisible}" Background="#1A00FF9D" BorderBrush="#00FF9D" BorderThickness="1" CornerRadius="8" Padding="12,6" VerticalAlignment="Center">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <ic:SymbolIcon Symbol="CheckmarkCircle" FontSize="14" Foreground="#00FF9D" VerticalAlignment="Center"/>
+                        <TextBlock Text="{Binding StatusNotification}" FontSize="12" Foreground="#00FF9D" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </Border>
+
+        <!-- ================= 2. MAIN SPLIT WORKSPACE ================= -->
+        <Grid Grid.Row="1" ColumnDefinitions="*, 380" Margin="24,20">
+            
+            <!-- LEFT PANEL: STRUCTURED LOG STREAM (FLUID) -->
+            <Border Grid.Column="0" Classes="Card" CornerRadius="14" Margin="0,0,18,0" ClipToBounds="True">
+                <Grid RowDefinitions="Auto, Auto, *, Auto">
+                    
+                    <!-- TOOLBAR & HEADER -->
+                    <Border Grid.Row="0" Background="{DynamicResource HistInputBg}" BorderBrush="{DynamicResource HistCardBorder}" BorderThickness="0,0,0,1" CornerRadius="14,14,0,0" Padding="18,12">
+                        <Grid ColumnDefinitions="*, Auto">
+                            <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                                <ic:SymbolIcon Symbol="History" FontSize="18" Foreground="{DynamicResource CyanAccent}" VerticalAlignment="Center"/>
+                                <TextBlock Text="Nhật Ký Thay Đổi IP" FontSize="14" FontWeight="Bold" Foreground="{DynamicResource HistTextPrimary}" VerticalAlignment="Center"/>
+                                
+                                <!-- Count Badges -->
+                                <Border Background="#1A00D2FF" BorderBrush="#3300D2FF" BorderThickness="1" CornerRadius="10" Padding="8,2" VerticalAlignment="Center" Margin="4,0,0,0">
+                                    <TextBlock Text="{Binding TotalLogsCount, StringFormat='{}Tổng: {0}'}" FontSize="11" Foreground="{DynamicResource CyanAccent}" FontWeight="Bold" FontFamily="avares://ui_avalonia/Assets/JetBrains_Mono/static#JetBrains Mono"/>
+                                </Border>
+                            </StackPanel>
+
+                            <!-- Actions -->
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                                <Button Command="{Binding OpenLogFolderCommand}" Classes="BtnAction" Height="32" Padding="10,0" ToolTip.Tip="{Binding Local[hist_open_folder]}">
+                                    <StackPanel Orientation="Horizontal" Spacing="6">
+                                        <ic:SymbolIcon Symbol="Folder" FontSize="13" Foreground="{DynamicResource CyanAccent}"/>
+                                        <TextBlock Text="{Binding Local[hist_open_folder]}" FontSize="11" FontWeight="SemiBold"/>
+                                    </StackPanel>
+                                </Button>
+                                <Button Command="{Binding RefreshLogsCommand}" Classes="BtnAction" Height="32" Width="34" Padding="0" ToolTip.Tip="{Binding Local[hist_refresh_btn]}">
+                                    <ic:SymbolIcon Symbol="ArrowClockwise" FontSize="14" Foreground="{DynamicResource CyanAccent}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Button>
+                                <Button Command="{Binding ClearHistoryLogsCommand}" Classes="BtnDanger" Height="32" Padding="10,0">
+                                    <StackPanel Orientation="Horizontal" Spacing="6">
+                                        <ic:SymbolIcon Symbol="Delete" FontSize="13" Foreground="#FF4B4B"/>
+                                        <TextBlock Text="{Binding Local[history_clear]}" FontSize="11" FontWeight="Bold"/>
+                                    </StackPanel>
+                                </Button>
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+
+                    <!-- SEARCH & FILTER SUB-BAR -->
+                    <Border Grid.Row="1" Background="{DynamicResource HistInputBg}" BorderBrush="{DynamicResource HistCardBorder}" BorderThickness="0,0,0,1" Padding="16,8">
+                        <Grid ColumnDefinitions="*, Auto">
+                            <!-- Search Box -->
+                            <Border Grid.Column="0" Background="{DynamicResource HistCardBg}" BorderBrush="{DynamicResource HistInputBorder}" BorderThickness="1" CornerRadius="8" Height="34" Padding="6,0" Margin="0,0,12,0">
+                                <Grid ColumnDefinitions="Auto, *">
+                                    <ic:SymbolIcon Grid.Column="0" Symbol="Search" FontSize="14" Foreground="{DynamicResource HistTextSecondary}" VerticalAlignment="Center" Margin="6,0,8,0"/>
+                                    <TextBox Grid.Column="1" Text="{Binding SearchText, Mode=TwoWay}" PlaceholderText="{Binding Local[hist_search_placeholder]}"
+                                             Background="Transparent" BorderThickness="0" Foreground="{DynamicResource HistTextPrimary}" FontSize="12" VerticalAlignment="Center" Padding="0"/>
+                                </Grid>
+                            </Border>
+
+                            <!-- Filter Pills -->
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                                <Button Command="{Binding SetFilterCommand}" CommandParameter="ALL" Height="32" Padding="12,0"
+                                        Classes.FilterPill="{Binding !IsFilterAll}" Classes.FilterPillActive="{Binding IsFilterAll}"
+                                        Content="{Binding Local[hist_filter_all]}"/>
+                                <Button Command="{Binding SetFilterCommand}" CommandParameter="OK" Height="32" Padding="12,0"
+                                        Classes.FilterPill="{Binding !IsFilterOk}" Classes.FilterPillActive="{Binding IsFilterOk}"
+                                        Content="{Binding Local[hist_filter_ok]}"/>
+                                <Button Command="{Binding SetFilterCommand}" CommandParameter="FAIL" Height="32" Padding="12,0"
+                                        Classes.FilterPill="{Binding !IsFilterFail}" Classes.FilterPillActive="{Binding IsFilterFail}"
+                                        Content="{Binding Local[hist_filter_fail]}"/>
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+
+                    <!-- LOG ENTRIES STREAM -->
+                    <ScrollViewer Grid.Row="2" Padding="16,14" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+                        <StackPanel>
+                            <!-- List of Logs -->
+                            <ItemsControl ItemsSource="{Binding FilteredLogEntries}" IsVisible="{Binding HasLogs}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:ParsedLogItem">
+                                        <Border Background="{DynamicResource HistRowBg}" BorderBrush="{DynamicResource HistCardBorder}" BorderThickness="1" CornerRadius="8" Padding="12,10" Margin="0,0,0,8">
+                                            <Grid ColumnDefinitions="Auto, *, Auto">
+                                                
+                                                <!-- Left: Status Badge & Interface -->
+                                                <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center" Margin="0,0,14,0">
+                                                    <Border Background="{Binding StatusBg}" BorderBrush="{Binding StatusBorder}" BorderThickness="1" CornerRadius="6" Padding="6,2">
+                                                        <StackPanel Orientation="Horizontal" Spacing="4">
+                                                            <ic:SymbolIcon Symbol="{Binding StatusIcon}" FontSize="12" Foreground="{Binding StatusColor}" VerticalAlignment="Center"/>
+                                                            <TextBlock Text="{Binding Status}" FontSize="10" FontWeight="Bold" Foreground="{Binding StatusColor}" VerticalAlignment="Center" FontFamily="avares://ui_avalonia/Assets/JetBrains_Mono/static#JetBrains Mono"/>
+                                                        </StackPanel>
+                                                    </Border>
+
+                                                    <Border Background="{DynamicResource HistInputBg}" BorderBrush="{DynamicResource HistInputBorder}" BorderThickness="1" CornerRadius="6" Padding="6,2" IsVisible="{Binding HasInterface}">
+                                                        <StackPanel Orientation="Horizontal" Spacing="4">
+                                                            <ic:SymbolIcon Symbol="NetworkCheck" FontSize="11" Foreground="{DynamicResource HistTextSecondary}" VerticalAlignment="Center"/>
+                                                            <TextBlock Text="{Binding Interface}" FontSize="10" Foreground="{DynamicResource HistTextSecondary}" VerticalAlignment="Center" FontWeight="SemiBold"/>
+                                                        </StackPanel>
+                                                    </Border>
+                                                </StackPanel>
+
+                                                <!-- Middle: Transition / Action / Note -->
+                                                <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+                                                    <TextBlock Text="{Binding ActionText}" FontSize="12" FontWeight="Bold" Foreground="{DynamicResource HistTextPrimary}" FontFamily="avares://ui_avalonia/Assets/JetBrains_Mono/static#JetBrains Mono"/>
+                                                    
+                                                    <StackPanel Orientation="Horizontal" Spacing="8">
+                                                        <TextBlock Text="{Binding Note, StringFormat='{}Ghi chú: {0}'}" FontSize="10" Foreground="{DynamicResource CyanAccent}" IsVisible="{Binding HasNote}"/>
+                                                        <TextBlock Text="{Binding ErrorMsg, StringFormat='{}Lỗi: {0}'}" FontSize="10" Foreground="#FF4B4B" IsVisible="{Binding HasError}"/>
+                                                    </StackPanel>
+                                                </StackPanel>
+
+                                                <!-- Right: Timestamp -->
+                                                <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center" Margin="10,0,0,0">
+                                                    <ic:SymbolIcon Symbol="Clock" FontSize="12" Foreground="{DynamicResource HistTextSecondary}" VerticalAlignment="Center"/>
+                                                    <TextBlock Text="{Binding Timestamp}" FontSize="11" Foreground="{DynamicResource HistTextSecondary}" FontFamily="avares://ui_avalonia/Assets/JetBrains_Mono/static#JetBrains Mono" VerticalAlignment="Center"/>
+                                                </StackPanel>
+
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+
+                            <!-- Empty State -->
+                            <Border IsVisible="{Binding !HasLogs}" Padding="40" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                <StackPanel Spacing="12" HorizontalAlignment="Center">
+                                    <Border Width="56" Height="56" CornerRadius="28" Background="{DynamicResource HistInputBg}" BorderBrush="{DynamicResource HistInputBorder}" BorderThickness="1" HorizontalAlignment="Center">
+                                        <ic:SymbolIcon Symbol="DocumentCheckmark" FontSize="26" Foreground="{DynamicResource HistTextSecondary}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    </Border>
+                                    <TextBlock Text="{Binding Local[hist_empty_title]}" FontSize="14" FontWeight="Bold" Foreground="{DynamicResource HistTextPrimary}" HorizontalAlignment="Center"/>
+                                    <TextBlock Text="{Binding Local[hist_empty_desc]}" FontSize="12" Foreground="{DynamicResource HistTextSecondary}" HorizontalAlignment="Center" TextAlignment="Center" MaxWidth="300"/>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </ScrollViewer>
+
+                    <!-- FOOTER LOG PATH BAR -->
+                    <Border Grid.Row="3" Background="{DynamicResource HistInputBg}" BorderBrush="{DynamicResource HistCardBorder}" BorderThickness="0,1,0,0" CornerRadius="0,0,14,14" Padding="14,10">
+                        <Grid ColumnDefinitions="Auto, *, Auto">
+                            <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center" Margin="0,0,8,0">
+                                <ic:SymbolIcon Symbol="DocumentBulletList" FontSize="13" Foreground="{DynamicResource HistTextSecondary}" VerticalAlignment="Center"/>
+                                <TextBlock Text="TỆP LOG:" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource HistTextSecondary}" VerticalAlignment="Center"/>
+                            </StackPanel>
+                            <TextBlock Grid.Column="1" Text="{Binding LogPath}" FontSize="11" Foreground="{DynamicResource HistTextSecondary}" FontFamily="avares://ui_avalonia/Assets/JetBrains_Mono/static#JetBrains Mono" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="0,0,10,0"/>
+                            <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="4">
+                                <Button Command="{Binding CopyLogPathCommand}" Classes="IconBtn" Width="30" Height="30" ToolTip.Tip="{Binding Local[hist_copy_path]}">
+                                    <ic:SymbolIcon Symbol="Copy" FontSize="14" Foreground="{DynamicResource CyanAccent}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Button>
+                                <Button Command="{Binding OpenLogFileCommand}" Classes="IconBtn" Width="30" Height="30" ToolTip.Tip="{Binding Local[hist_open_file]}">
+                                    <ic:SymbolIcon Symbol="Open" FontSize="14" Foreground="{DynamicResource CyanAccent}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Button>
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+
+                </Grid>
+            </Border>
+
+            <!-- RIGHT PANEL: SETTINGS CARDS (FIXED 380px) -->
+            <ScrollViewer Grid.Column="1" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+                <StackPanel Spacing="16" Margin="0,0,4,0">
+                    
+                    <!-- 1. LANGUAGE SETTINGS CARD -->
+                    <Border Classes="Card" Padding="18">
+                        <StackPanel Spacing="14">
+                            <StackPanel Orientation="Horizontal" Spacing="10">
+                                <Border Width="32" Height="32" CornerRadius="8" Background="{DynamicResource HistInputBg}" BorderBrush="{DynamicResource HistInputBorder}" BorderThickness="1">
+                                    <ic:SymbolIcon Symbol="Globe" FontSize="16" Foreground="{DynamicResource CyanAccent}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding Local[settings_lang]}" FontSize="14" FontWeight="Bold" Foreground="{DynamicResource HistTextPrimary}"/>
+                                    <TextBlock Text="{Binding Local[settings_lang_desc]}" FontSize="11" Foreground="{DynamicResource HistTextSecondary}"/>
+                                </StackPanel>
+                            </StackPanel>
+
+                            <!-- Language Visual Tiles -->
+                            <Grid ColumnDefinitions="*, *" Margin="0,4,0,0">
+                                <!-- Vietnamese Tile -->
+                                <Button Grid.Column="0" Command="{Binding SetLanguageCommand}" CommandParameter="vi" Classes="IconBtn" HorizontalAlignment="Stretch" Margin="0,0,6,0">
+                                    <Border Background="{DynamicResource HistInputBg}" BorderBrush="{DynamicResource HistInputBorder}" BorderThickness="1" CornerRadius="10" Padding="12,10" Height="56">
+                                        <Grid ColumnDefinitions="Auto, *, Auto">
+                                            <Border Grid.Column="0" Width="28" Height="28" CornerRadius="6" Background="#1500D2FF" BorderBrush="#3300D2FF" BorderThickness="1" Margin="0,0,10,0">
+                                                <TextBlock Text="VI" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource CyanAccent}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                            </Border>
+                                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                                <TextBlock Text="Tiếng Việt" FontSize="12" FontWeight="Bold" Foreground="{DynamicResource HistTextPrimary}"/>
+                                                <TextBlock Text="Mặc định" FontSize="10" Foreground="{DynamicResource HistTextSecondary}"/>
+                                            </StackPanel>
+                                            <ic:SymbolIcon Grid.Column="2" Symbol="CheckmarkCircle" FontSize="16" Foreground="{DynamicResource CyanAccent}" IsVisible="{Binding IsLanguageVi}" VerticalAlignment="Center"/>
+                                        </Grid>
+                                    </Border>
+                                </Button>
+
+                                <!-- English Tile -->
+                                <Button Grid.Column="1" Command="{Binding SetLanguageCommand}" CommandParameter="en" Classes="IconBtn" HorizontalAlignment="Stretch" Margin="6,0,0,0">
+                                    <Border Background="{DynamicResource HistInputBg}" BorderBrush="{DynamicResource HistInputBorder}" BorderThickness="1" CornerRadius="10" Padding="12,10" Height="56">
+                                        <Grid ColumnDefinitions="Auto, *, Auto">
+                                            <Border Grid.Column="0" Width="28" Height="28" CornerRadius="6" Background="#1500D2FF" BorderBrush="#3300D2FF" BorderThickness="1" Margin="0,0,10,0">
+                                                <TextBlock Text="EN" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource CyanAccent}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                            </Border>
+                                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                                <TextBlock Text="English" FontSize="12" FontWeight="Bold" Foreground="{DynamicResource HistTextPrimary}"/>
+                                                <TextBlock Text="International" FontSize="10" Foreground="{DynamicResource HistTextSecondary}"/>
+                                            </StackPanel>
+                                            <ic:SymbolIcon Grid.Column="2" Symbol="CheckmarkCircle" FontSize="16" Foreground="{DynamicResource CyanAccent}" IsVisible="{Binding IsLanguageEn}" VerticalAlignment="Center"/>
+                                        </Grid>
+                                    </Border>
+                                </Button>
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- 2. THEME & APPEARANCE CARD -->
+                    <Border Classes="Card" Padding="18">
+                        <StackPanel Spacing="14">
+                            <StackPanel Orientation="Horizontal" Spacing="10">
+                                <Border Width="32" Height="32" CornerRadius="8" Background="{DynamicResource HistInputBg}" BorderBrush="{DynamicResource HistInputBorder}" BorderThickness="1">
+                                    <ic:SymbolIcon Symbol="Color" FontSize="16" Foreground="{DynamicResource CyanAccent}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding Local[settings_theme]}" FontSize="14" FontWeight="Bold" Foreground="{DynamicResource HistTextPrimary}"/>
+                                    <TextBlock Text="{Binding Local[settings_theme_desc]}" FontSize="11" Foreground="{DynamicResource HistTextSecondary}"/>
+                                </StackPanel>
+                            </StackPanel>
+
+                            <!-- Theme Visual Tiles -->
+                            <StackPanel Spacing="8" Margin="0,4,0,0">
+                                
+                                <!-- Dark Theme Tile -->
+                                <Button Command="{Binding SetThemeCommand}" CommandParameter="Dark" Classes="IconBtn" HorizontalAlignment="Stretch">
+                                    <Border Background="{DynamicResource HistInputBg}" BorderBrush="{DynamicResource HistInputBorder}" BorderThickness="1" CornerRadius="10" Padding="12,10" Height="52">
+                                        <Grid ColumnDefinitions="Auto, *, Auto">
+                                            <Border Grid.Column="0" Width="28" Height="28" CornerRadius="6" Background="#1500D2FF" BorderBrush="#3300D2FF" BorderThickness="1" Margin="0,0,10,0">
+                                                <ic:SymbolIcon Symbol="WeatherMoon" FontSize="14" Foreground="{DynamicResource CyanAccent}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                            </Border>
+                                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding Local[theme_dark]}" FontSize="12" FontWeight="Bold" Foreground="{DynamicResource HistTextPrimary}"/>
+                                                <TextBlock Text="{Binding Local[theme_dark_desc]}" FontSize="10" Foreground="{DynamicResource HistTextSecondary}"/>
+                                            </StackPanel>
+                                            <ic:SymbolIcon Grid.Column="2" Symbol="CheckmarkCircle" FontSize="16" Foreground="{DynamicResource CyanAccent}" IsVisible="{Binding IsThemeDark}" VerticalAlignment="Center"/>
+                                        </Grid>
+                                    </Border>
+                                </Button>
+
+                                <!-- Light Theme Tile -->
+                                <Button Command="{Binding SetThemeCommand}" CommandParameter="Light" Classes="IconBtn" HorizontalAlignment="Stretch">
+                                    <Border Background="{DynamicResource HistInputBg}" BorderBrush="{DynamicResource HistInputBorder}" BorderThickness="1" CornerRadius="10" Padding="12,10" Height="52">
+                                        <Grid ColumnDefinitions="Auto, *, Auto">
+                                            <Border Grid.Column="0" Width="28" Height="28" CornerRadius="6" Background="#15F59E0B" BorderBrush="#33F59E0B" BorderThickness="1" Margin="0,0,10,0">
+                                                <ic:SymbolIcon Symbol="WeatherSunny" FontSize="14" Foreground="#F59E0B" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                            </Border>
+                                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding Local[theme_light]}" FontSize="12" FontWeight="Bold" Foreground="{DynamicResource HistTextPrimary}"/>
+                                                <TextBlock Text="{Binding Local[theme_light_desc]}" FontSize="10" Foreground="{DynamicResource HistTextSecondary}"/>
+                                            </StackPanel>
+                                            <ic:SymbolIcon Grid.Column="2" Symbol="CheckmarkCircle" FontSize="16" Foreground="{DynamicResource CyanAccent}" IsVisible="{Binding IsThemeLight}" VerticalAlignment="Center"/>
+                                        </Grid>
+                                    </Border>
+                                </Button>
+
+                                <!-- System Theme Tile -->
+                                <Button Command="{Binding SetThemeCommand}" CommandParameter="System" Classes="IconBtn" HorizontalAlignment="Stretch">
+                                    <Border Background="{DynamicResource HistInputBg}" BorderBrush="{DynamicResource HistInputBorder}" BorderThickness="1" CornerRadius="10" Padding="12,10" Height="52">
+                                        <Grid ColumnDefinitions="Auto, *, Auto">
+                                            <Border Grid.Column="0" Width="28" Height="28" CornerRadius="6" Background="#1500FF9D" BorderBrush="#3300FF9D" BorderThickness="1" Margin="0,0,10,0">
+                                                <ic:SymbolIcon Symbol="Desktop" FontSize="14" Foreground="#00FF9D" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                            </Border>
+                                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding Local[theme_system]}" FontSize="12" FontWeight="Bold" Foreground="{DynamicResource HistTextPrimary}"/>
+                                                <TextBlock Text="{Binding Local[theme_system_desc]}" FontSize="10" Foreground="{DynamicResource HistTextSecondary}"/>
+                                            </StackPanel>
+                                            <ic:SymbolIcon Grid.Column="2" Symbol="CheckmarkCircle" FontSize="16" Foreground="{DynamicResource CyanAccent}" IsVisible="{Binding IsThemeSystem}" VerticalAlignment="Center"/>
+                                        </Grid>
+                                    </Border>
+                                </Button>
+
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- 3. ABOUT APPLICATION CARD -->
+                    <Border Classes="Card" Padding="18">
+                        <StackPanel Spacing="12">
+                            <StackPanel Orientation="Horizontal" Spacing="10">
+                                <Border Width="32" Height="32" CornerRadius="8" Background="{DynamicResource HistInputBg}" BorderBrush="{DynamicResource HistInputBorder}" BorderThickness="1">
+                                    <ic:SymbolIcon Symbol="Info" FontSize="16" Foreground="{DynamicResource CyanAccent}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding Local[settings_app_info]}" FontSize="14" FontWeight="Bold" Foreground="{DynamicResource HistTextPrimary}"/>
+                                    <TextBlock Text="AuraLink Enterprise Network Manager" FontSize="11" Foreground="{DynamicResource HistTextSecondary}"/>
+                                </StackPanel>
+                            </StackPanel>
+
+                            <Border Background="{DynamicResource HistInputBg}" BorderBrush="{DynamicResource HistInputBorder}" BorderThickness="1" CornerRadius="10" Padding="14">
+                                <StackPanel Spacing="8">
+                                    <Grid ColumnDefinitions="*, Auto">
+                                        <TextBlock Text="Phiên bản phát hành:" FontSize="12" Foreground="{DynamicResource HistTextSecondary}"/>
+                                        <TextBlock Grid.Column="1" Text="v1.0.4 PRO" FontSize="12" FontWeight="Bold" Foreground="{DynamicResource CyanAccent}" FontFamily="avares://ui_avalonia/Assets/JetBrains_Mono/static#JetBrains Mono"/>
+                                    </Grid>
+                                    <Grid ColumnDefinitions="*, Auto">
+                                        <TextBlock Text="Nền tảng / Khung kiến trúc:" FontSize="12" Foreground="{DynamicResource HistTextSecondary}"/>
+                                        <TextBlock Grid.Column="1" Text=".NET 9.0 • Avalonia UI" FontSize="12" Foreground="{DynamicResource HistTextPrimary}" FontFamily="avares://ui_avalonia/Assets/JetBrains_Mono/static#JetBrains Mono"/>
+                                    </Grid>
+                                    <Grid ColumnDefinitions="*, Auto">
+                                        <TextBlock Text="Bộ xử lý Router SSH:" FontSize="12" Foreground="{DynamicResource HistTextSecondary}"/>
+                                        <TextBlock Grid.Column="1" Text="SSH.NET 2024 (OpenWrt Ready)" FontSize="12" Foreground="#00FF9D" FontFamily="avares://ui_avalonia/Assets/JetBrains_Mono/static#JetBrains Mono"/>
+                                    </Grid>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </Border>
+
+                </StackPanel>
+            </ScrollViewer>
+
         </Grid>
-      </Border>
-
-      <!-- Cột 2: Cài đặt (Ngôn ngữ & Theme) -->
-      <ScrollViewer Grid.Column="2" VerticalScrollBarVisibility="Auto">
-        <StackPanel Spacing="15">
-          
-          <!-- Cài đặt ngôn ngữ -->
-          <Border CornerRadius="8" Background="{DynamicResource SemiColorBackground2}" BorderBrush="{DynamicResource SemiColorBorder}" BorderThickness="1" Padding="20">
-            <StackPanel Spacing="12">
-              <TextBlock Text="{Binding Local[settings_lang]}" FontWeight="Bold" FontSize="16" Foreground="{DynamicResource SemiColorPrimary}"/>
-              
-              <RadioButton Content="Tiếng Việt" IsChecked="{Binding IsLanguageVi}" GroupName="LanguageGroup" Margin="0,5,0,0"/>
-              <RadioButton Content="English" IsChecked="{Binding IsLanguageEn}" GroupName="LanguageGroup"/>
-            </StackPanel>
-          </Border>
-  
-          <!-- Cài đặt Theme -->
-          <Border CornerRadius="8" Background="{DynamicResource SemiColorBackground2}" BorderBrush="{DynamicResource SemiColorBorder}" BorderThickness="1" Padding="20">
-            <StackPanel Spacing="12">
-              <TextBlock Text="{Binding Local[settings_theme]}" FontWeight="Bold" FontSize="16" Foreground="{DynamicResource SemiColorPrimary}"/>
-              
-              <RadioButton Content="{Binding Local[theme_dark]}" IsChecked="{Binding IsThemeDark}" GroupName="ThemeGroup" Margin="0,5,0,0"/>
-              <RadioButton Content="{Binding Local[theme_light]}" IsChecked="{Binding IsThemeLight}" GroupName="ThemeGroup"/>
-              <RadioButton Content="{Binding Local[theme_system]}" IsChecked="{Binding IsThemeSystem}" GroupName="ThemeGroup"/>
-            </StackPanel>
-          </Border>
-  
-        </StackPanel>
-      </ScrollViewer>
     </Grid>
-
-    <!-- Nút Refresh logs -->
-    <Button Grid.Row="2" Command="{Binding RefreshLogsCommand}" Classes="Primary" HorizontalAlignment="Left" Margin="0,15,0,0">
-      <StackPanel Orientation="Horizontal" Spacing="6">
-        <ic:SymbolIcon Symbol="ArrowClockwise" FontSize="14" VerticalAlignment="Center"/>
-        <TextBlock Text="Cập nhật lại nhật ký" VerticalAlignment="Center"/>
-      </StackPanel>
-    </Button>
-
-  </Grid>
 </UserControl>

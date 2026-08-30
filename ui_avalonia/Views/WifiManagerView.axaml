@@ -1,0 +1,202 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ic="using:FluentIcons.Avalonia"
+             xmlns:ctrl="using:ui_avalonia.Controls"
+             xmlns:vm="using:ui_avalonia.ViewModels"
+             x:Class="ui_avalonia.Views.WifiManagerView"
+             x:DataType="vm:WifiManagerViewModel"
+             Background="Transparent"
+             FontFamily="avares://ui_avalonia/Assets/Inter#Inter">
+
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.ThemeDictionaries>
+                <ResourceDictionary x:Key="Light">
+                    <SolidColorBrush x:Key="BrowserSandboxBg" Color="#F1F5F9"/>
+                    <SolidColorBrush x:Key="BrowserToolbarBg" Color="#FFFFFF"/>
+                    <SolidColorBrush x:Key="BrowserUrlBg" Color="#F1F5F9"/>
+                    <SolidColorBrush x:Key="BrowserUrlText" Color="#0F172A"/>
+                    <SolidColorBrush x:Key="BrowserBorder" Color="#E2E8F0"/>
+                </ResourceDictionary>
+                <ResourceDictionary x:Key="Dark">
+                    <SolidColorBrush x:Key="BrowserSandboxBg" Color="#12151D"/>
+                    <SolidColorBrush x:Key="BrowserToolbarBg" Color="#1A1D27"/>
+                    <SolidColorBrush x:Key="BrowserUrlBg" Color="#090B0F"/>
+                    <SolidColorBrush x:Key="BrowserUrlText" Color="White"/>
+                    <SolidColorBrush x:Key="BrowserBorder" Color="#1AFFFFFF"/>
+                </ResourceDictionary>
+            </ResourceDictionary.ThemeDictionaries>
+        </ResourceDictionary>
+    </UserControl.Resources>
+
+    <UserControl.Styles>
+        <!-- Style cho Khối Kính (Glass Panel) -->
+        <Style Selector="Border.GlassPanel">
+            <Setter Property="Background" Value="{DynamicResource CardBackground}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource CardBorder}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="20"/>
+        </Style>
+
+        <!-- Style cho ComboBox (Tech Select) -->
+        <Style Selector="ComboBox.TechSelect">
+            <Setter Property="Background" Value="{DynamicResource InputBackground}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource InputBorder}"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimary}"/>
+            <Setter Property="CornerRadius" Value="8"/>
+            <Setter Property="Height" Value="38"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+        </Style>
+        
+        <!-- Nút biểu tượng trong suốt (Icon Button) -->
+        <Style Selector="Button.IconBtn">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextSecondary}"/>
+            <Setter Property="Padding" Value="6"/>
+            <Setter Property="CornerRadius" Value="6"/>
+            <Setter Property="Transitions">
+                <Transitions>
+                    <BrushTransition Property="Background" Duration="0:0:0.2"/>
+                    <BrushTransition Property="Foreground" Duration="0:0:0.2"/>
+                </Transitions>
+            </Setter>
+        </Style>
+        <Style Selector="Button.IconBtn:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource MenuBtnHoverBackground}"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimary}"/>
+        </Style>
+    </UserControl.Styles>
+
+    <Grid>
+        <!-- 2. Khung Nội Dung Chính -->
+        <Grid Margin="32" RowDefinitions="Auto, Auto, *" RowSpacing="24">
+            
+            <!-- HEADER -->
+            <StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="16">
+                <Border Width="48" Height="48" CornerRadius="12" Background="{DynamicResource CardBackground}" BorderBrush="{DynamicResource CardBorder}" BorderThickness="1">
+                    <ic:SymbolIcon Symbol="Router" Foreground="{DynamicResource TextPrimary}" FontSize="24" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                </Border>
+                <StackPanel VerticalAlignment="Center">
+                    <TextBlock Text="QUẢN LÝ WIFI (WEB GATEWAY)" FontSize="24" FontWeight="Bold" Foreground="{DynamicResource TextPrimary}" LetterSpacing="1"/>
+                    <TextBlock Text="Trình duyệt an toàn để quản lý trang cấu hình Web Admin của thiết bị mạng." Foreground="{DynamicResource TextSecondary}" FontSize="14" Margin="0,4,0,0"/>
+                </StackPanel>
+            </StackPanel>
+ 
+            <!-- CONTROL PANEL (Thanh công cụ Kính) -->
+            <Border Grid.Row="1" Classes="GlassPanel" Padding="16">
+                <Grid ColumnDefinitions="Auto, *, Auto">
+                    
+                    <!-- Cột Trái: Giao tiếp mạng -->
+                    <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+                        <TextBlock Text="GIAO TIẾP:" FontSize="12" FontWeight="Bold" Foreground="{DynamicResource TextMuted}" VerticalAlignment="Center" LetterSpacing="1"/>
+                        
+                        <!-- Dropdown Chọn Card Mạng -->
+                        <Grid Width="280">
+                            <ComboBox Classes="TechSelect" ItemsSource="{Binding NetworkCards}" SelectedItem="{Binding SelectedCard}" HorizontalAlignment="Stretch" Padding="36,0,12,0">
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding DisplayName}" VerticalAlignment="Center"/>
+                                    </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                            </ComboBox>
+                            <ic:SymbolIcon Symbol="WiFi" Foreground="#00D2FF" FontSize="18" HorizontalAlignment="Left" Margin="12,0,0,0" IsHitTestVisible="False"/>
+                        </Grid>
+                    </StackPanel>
+ 
+                    <!-- Cột Phải: Gateway IP & Protocol -->
+                    <Border Grid.Column="2" Background="{DynamicResource InputBackground}" BorderBrush="{DynamicResource InputBorder}" BorderThickness="1" CornerRadius="12" Padding="20,8">
+                        <StackPanel Orientation="Horizontal" Spacing="16" VerticalAlignment="Center">
+                            
+                            <!-- IP Badge -->
+                            <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                                <TextBlock Text="GATEWAY IP:" FontSize="12" FontWeight="Bold" Foreground="{DynamicResource TextMuted}" VerticalAlignment="Center" LetterSpacing="1"/>
+                                <Border Background="{DynamicResource TogglePillBackground}" BorderBrush="{DynamicResource InputBorder}" BorderThickness="1" CornerRadius="6" Padding="10,4" Cursor="Hand" ToolTip.Tip="Click để copy">
+                                    <TextBlock Text="{Binding GatewayIp}" FontFamily="avares://ui_avalonia/Assets/JetBrains_Mono/static#JetBrains Mono" FontWeight="Bold" Foreground="{DynamicResource CyanAccent}" FontSize="14"/>
+                                </Border>
+                            </StackPanel>
+ 
+                            <Border Width="1" Height="24" Background="{DynamicResource CardBorder}" Margin="4,0"/>
+ 
+                            <!-- Protocol -->
+                            <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                                <TextBlock Text="GIAO THỨC:" FontSize="12" FontWeight="Bold" Foreground="{DynamicResource TextMuted}" VerticalAlignment="Center" LetterSpacing="1"/>
+                                <ComboBox Classes="TechSelect" SelectedIndex="{Binding WebProtocolIndex}" Width="100" Foreground="#B82DE2" FontWeight="Bold">
+                                    <ComboBoxItem>HTTP</ComboBoxItem>
+                                    <ComboBoxItem>HTTPS</ComboBoxItem>
+                                </ComboBox>
+                            </StackPanel>
+ 
+                            <!-- Nút Mở Kết Nối -->
+                            <Button Command="{Binding ReloadCommand}" CornerRadius="8" Padding="16,8" Margin="8,0,0,0" Cursor="Hand">
+                                <Button.Background>
+                                    <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,0%">
+                                        <GradientStop Offset="0" Color="#00D2FF"/>
+                                        <GradientStop Offset="1" Color="#2563EB"/>
+                                    </LinearGradientBrush>
+                                </Button.Background>
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <ic:SymbolIcon Symbol="Open" Foreground="White" FontSize="16"/>
+                                    <TextBlock Text="MỞ" Foreground="White" FontWeight="Bold" LetterSpacing="1" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Button>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </Border>
+ 
+            <!-- BROWSER SANDBOX (Khung Trình Duyệt Giả Lập) -->
+            <!-- Bỏ chiều cao cố định để nó tự động co giãn hết Grid Row 2 -->
+            <Border Grid.Row="2" Background="{DynamicResource BrowserSandboxBg}" BorderBrush="{DynamicResource BrowserBorder}" BorderThickness="1" BoxShadow="0 10 40 0 #33000000" VerticalAlignment="Stretch" HorizontalAlignment="Stretch">
+                
+                <Grid RowDefinitions="Auto, *" ClipToBounds="True">
+                    
+                    <!-- 1. Thanh Công Cụ (Browser Toolbar) -->
+                    <Border Grid.Row="0" Background="{DynamicResource BrowserToolbarBg}" BorderBrush="{DynamicResource BrowserBorder}" BorderThickness="0,0,0,1" Padding="16,12">
+                        
+                        <Grid ColumnDefinitions="Auto, Auto, *, Auto">
+                            
+                            <!-- Các nút Mac -->
+                            <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center" Margin="0,0,16,0">
+                                <Ellipse Width="12" Height="12" Fill="#EF4444" Stroke="#DC2626" StrokeThickness="1"/>
+                                <Ellipse Width="12" Height="12" Fill="#F59E0B" Stroke="#D97706" StrokeThickness="1"/>
+                                <Ellipse Width="12" Height="12" Fill="#10B981" Stroke="#059669" StrokeThickness="1"/>
+                            </StackPanel>
+                            
+                            <!-- Điều hướng -->
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                                <Button Classes="IconBtn"><ic:SymbolIcon Symbol="ChevronLeft" FontSize="20"/></Button>
+                                <Button Classes="IconBtn"><ic:SymbolIcon Symbol="ChevronRight" FontSize="20"/></Button>
+                                <Button Command="{Binding ReloadCommand}" Classes="IconBtn" Margin="4,0,0,0"><ic:SymbolIcon Symbol="ArrowClockwise" FontSize="18"/></Button>
+                            </StackPanel>
+ 
+                            <!-- Thanh Địa Chỉ (URL Bar) -->
+                            <Border Grid.Column="2" Background="{DynamicResource BrowserUrlBg}" BorderBrush="{DynamicResource BrowserBorder}" BorderThickness="1" CornerRadius="8" Padding="12,6" Margin="16,0" HorizontalAlignment="Stretch">
+                                <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                    <ic:SymbolIcon Symbol="ShieldError" Foreground="#F59E0B" FontSize="14" ToolTip.Tip="Kết nối không mã hóa"/>
+                                    <TextBlock FontFamily="avares://ui_avalonia/Assets/JetBrains_Mono/static#JetBrains Mono" FontSize="13">
+                                        <Run Text="{Binding RouterWebUrl}" Foreground="{DynamicResource BrowserUrlText}" FontWeight="Bold"/>
+                                    </TextBlock>
+                                </StackPanel>
+                            </Border>
+ 
+                            <!-- Công cụ phụ -->
+                            <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                                <Button Classes="IconBtn" ToolTip.Tip="Chế độ Nhà phát triển"><ic:SymbolIcon Symbol="Code" FontSize="18"/></Button>
+                                <Button Classes="IconBtn" ToolTip.Tip="Mở bằng trình duyệt hệ thống"><ic:SymbolIcon Symbol="Maximize" FontSize="18"/></Button>
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+ 
+                    <!-- ====================================================================== -->
+                    <!-- 2. KHU VỰC CHỨA WEBVIEW                                                -->
+                    <!-- ====================================================================== -->
+                    <Border Grid.Row="1" Background="White" ClipToBounds="True">
+                        <ctrl:WebView2Host Source="{Binding RouterWebUrl}" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"/>
+                    </Border>
+                    <!-- ====================================================================== -->
+                    
+                </Grid>
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>

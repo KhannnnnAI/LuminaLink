@@ -45,7 +45,7 @@ IE - CleanBrowsing Family=185.228.168.168,185.228.169.168,True
 IE - CleanBrowsing Adult Filter=185.228.168.10,185.228.169.11,True
 US - Neustar Family Secure=156.154.70.3,156.154.71.3,True
 US - Neustar Business Secure=156.154.70.4,156.154.71.4,True
-RU - AdGuard Family=176.103.130.132,176.103.130.134,True
+RU - AdGuard Family=176.103.130132,176.103.130.134,True
 
 [Ipv4_Secure]
 US - Norton ConnectSafe Secure=199.85.126.20,199.85.127.20,True

@@ -1,0 +1,299 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="using:ui_avalonia.ViewModels"
+             xmlns:ic="using:FluentIcons.Avalonia"
+             mc:Ignorable="d" d:DesignWidth="980" d:DesignHeight="700"
+             x:Class="ui_avalonia.Views.RouterManagerView"
+             x:DataType="vm:RouterManagerViewModel">
+
+  <UserControl.Resources>
+    <ResourceDictionary>
+      <!-- Download Gradient Fill -->
+      <LinearGradientBrush x:Key="DownloadAreaBrush" StartPoint="0%,0%" EndPoint="0%,100%">
+        <GradientStop Offset="0.0" Color="#5000D2FF" />
+        <GradientStop Offset="1.0" Color="#0000D2FF" />
+      </LinearGradientBrush>
+      <!-- Upload Gradient Fill -->
+      <LinearGradientBrush x:Key="UploadAreaBrush" StartPoint="0%,0%" EndPoint="0%,100%">
+        <GradientStop Offset="0.0" Color="#50B82DE2" />
+        <GradientStop Offset="1.0" Color="#00B82DE2" />
+      </LinearGradientBrush>
+
+      <ResourceDictionary.ThemeDictionaries>
+        <ResourceDictionary x:Key="Light">
+          <SolidColorBrush x:Key="ChartCardBg" Color="#CCF9FAFB"/>
+          <SolidColorBrush x:Key="ChartCardBorder" Color="#1D2129"/>
+          <SolidColorBrush x:Key="ChartGridLine" Color="#15000000"/>
+          <SolidColorBrush x:Key="ChartText" Color="#4E5969"/>
+        </ResourceDictionary>
+        <ResourceDictionary x:Key="Dark">
+          <SolidColorBrush x:Key="ChartCardBg" Color="#CC1A1B21"/>
+          <SolidColorBrush x:Key="ChartCardBorder" Color="#1AFFFFFF"/>
+          <SolidColorBrush x:Key="ChartGridLine" Color="#0DFFFFFF"/>
+          <SolidColorBrush x:Key="ChartText" Color="#64748B"/>
+        </ResourceDictionary>
+      </ResourceDictionary.ThemeDictionaries>
+    </ResourceDictionary>
+  </UserControl.Resources>
+
+  <UserControl.Styles>
+    <Style Selector="Border.Card">
+      <Setter Property="Background" Value="{DynamicResource SemiColorBackground2}"/>
+      <Setter Property="CornerRadius" Value="12"/>
+      <Setter Property="Padding" Value="20"/>
+      <Setter Property="Margin" Value="6"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource SemiColorBorder}"/>
+      <Setter Property="BorderThickness" Value="1"/>
+    </Style>
+  </UserControl.Styles>
+
+  <Grid RowDefinitions="Auto, *" ClipToBounds="True">
+    
+    <!-- Header -->
+    <StackPanel Grid.Row="0" Spacing="6" Margin="24,20,24,6">
+      <StackPanel Orientation="Horizontal" Spacing="10">
+        <ic:SymbolIcon Symbol="Server" FontSize="26" Foreground="{DynamicResource TextPrimary}" VerticalAlignment="Center"/>
+        <TextBlock Text="{Binding Local[router_ssh_title]}" FontSize="22" FontWeight="Heavy" Foreground="{DynamicResource TextPrimary}" VerticalAlignment="Center" LetterSpacing="1"/>
+      </StackPanel>
+      <TextBlock Text="{Binding Local[router_ssh_subtitle]}" FontSize="13" Foreground="{DynamicResource SemiColorText2}"/>
+    </StackPanel>
+
+    <!-- Core Content layout -->
+    <Grid Grid.Row="1" ColumnDefinitions="320, *" Margin="12,0,12,12">
+      
+      <!-- Left Column: Config Panel -->
+      <Border Grid.Column="0" Classes="Card">
+        <ScrollViewer>
+          <StackPanel Spacing="15">
+            
+            <!-- Connection Status -->
+            <Border Background="{DynamicResource SemiColorBackground1}" CornerRadius="6" Padding="12" BorderBrush="{DynamicResource SemiColorBorder}" BorderThickness="1">
+              <Grid ColumnDefinitions="*, Auto">
+                <StackPanel Grid.Column="0" Spacing="2">
+                  <TextBlock Text="{Binding Local[conn_status]}" FontSize="11" Foreground="{DynamicResource SemiColorText2}"/>
+                  <TextBlock Text="{Binding DisplayConnectionStatus}" FontSize="15" FontWeight="Bold" Foreground="{Binding DisplayConnectionColor}"/>
+                </StackPanel>
+                <Ellipse Grid.Column="1" Width="12" Height="12" Fill="{Binding DisplayConnectionColor}" VerticalAlignment="Center"/>
+              </Grid>
+            </Border>
+
+            <!-- Inputs -->
+            <StackPanel Spacing="6">
+              <TextBlock Text="{Binding Local[router_ssh_host]}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource SemiColorText2}"/>
+              <TextBox Text="{Binding GatewayIp}" PlaceholderText="{Binding Local[router_eg_ip]}" Height="36"/>
+            </StackPanel>
+
+            <StackPanel Spacing="6">
+              <TextBlock Text="{Binding Local[router_ssh_username]}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource SemiColorText2}"/>
+              <TextBox Text="{Binding SshUsername}" PlaceholderText="{Binding Local[router_eg_user]}" Height="36"/>
+            </StackPanel>
+
+            <StackPanel Spacing="6">
+              <TextBlock Text="{Binding Local[router_ssh_password]}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource SemiColorText2}"/>
+              <TextBox Text="{Binding SshPassword}" PasswordChar="●" PlaceholderText="{Binding Local[router_eg_pass]}" Height="36"/>
+            </StackPanel>
+
+            <StackPanel Spacing="6">
+              <TextBlock Text="{Binding Local[router_ssh_port]}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource SemiColorText2}"/>
+              <NumericUpDown Value="{Binding SshPort}" Minimum="1" Maximum="65535" Height="36"/>
+            </StackPanel>
+
+            <!-- Checkbox Remember -->
+            <CheckBox IsChecked="{Binding RememberMe}">
+              <TextBlock Text="{Binding Local[router_ssh_remember]}" FontSize="12"/>
+            </CheckBox>
+
+            <!-- Buttons -->
+            <StackPanel Spacing="8" Margin="0,4,0,0">
+              <Button Command="{Binding ConnectSshCommand}" IsEnabled="{Binding !IsSshConnected}" Theme="{StaticResource ButtonPrimary}" HorizontalAlignment="Stretch" Height="38">
+                <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center">
+                  <ic:SymbolIcon Symbol="Play" FontSize="16" VerticalAlignment="Center"/>
+                  <TextBlock Text="{Binding Local[router_ssh_connect_inapp]}" FontWeight="Bold" FontSize="12" VerticalAlignment="Center"/>
+                </StackPanel>
+              </Button>
+
+              <Button Command="{Binding DisconnectSshCommand}" IsEnabled="{Binding IsSshConnected}" Theme="{StaticResource ButtonOutline}" Classes="Danger" HorizontalAlignment="Stretch" Height="36">
+                <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center">
+                  <ic:SymbolIcon Symbol="Dismiss" FontSize="16" VerticalAlignment="Center"/>
+                  <TextBlock Text="{Binding Local[router_ssh_disconnect]}" FontWeight="Bold" FontSize="12" VerticalAlignment="Center"/>
+                </StackPanel>
+              </Button>
+
+              <Button Command="{Binding ConnectNativeSshCommand}" Theme="{StaticResource ButtonOutline}" HorizontalAlignment="Stretch" Height="36">
+                <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center">
+                  <ic:SymbolIcon Symbol="Open" FontSize="16" VerticalAlignment="Center"/>
+                  <TextBlock Text="{Binding Local[router_ssh_connect_native]}" FontSize="12" VerticalAlignment="Center"/>
+                </StackPanel>
+              </Button>
+            </StackPanel>
+
+            <Border Height="1" Background="{DynamicResource SemiColorBorder}" Margin="0,4"/>
+
+            <!-- Quick Ping test Router -->
+            <StackPanel Spacing="8">
+              <Grid ColumnDefinitions="*, Auto">
+                <TextBlock Grid.Column="0" Text="{Binding Local[router_gateway_ping_check]}" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource SemiColorText2}" VerticalAlignment="Center"/>
+                <Button Grid.Column="1" Command="{Binding TestRouterConnectionCommand}" IsEnabled="{Binding !IsPingRunning}" Theme="{StaticResource ButtonOutline}" Height="28" Padding="10,0">
+                  <TextBlock Text="{Binding Local[router_ping]}" FontSize="11" VerticalAlignment="Center"/>
+                </Button>
+              </Grid>
+              <Grid ColumnDefinitions="*, Auto">
+                <TextBlock Grid.Column="0" Text="{Binding Local[router_ping_result]}" FontSize="12" Foreground="{DynamicResource SemiColorText2}"/>
+                <TextBlock Grid.Column="1" Text="{Binding RouterPingStatus}" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource SemiColorText0}"/>
+              </Grid>
+            </StackPanel>
+
+          </StackPanel>
+        </ScrollViewer>
+      </Border>
+
+      <!-- Right Column: Tabs (Terminal and Traffic chart) -->
+      <TabControl Grid.Column="1" Margin="6,0,6,0">
+        
+        <!-- Tab 1: Terminal Console -->
+        <TabItem Header="{Binding Local[router_ssh_terminal_tab]}" FontSize="13" FontWeight="SemiBold">
+          <Grid RowDefinitions="*, Auto" Margin="4,12,4,4">
+            
+            <!-- Terminal Output Area -->
+            <Grid Grid.Row="0" RowDefinitions="Auto, *">
+              <!-- Clear output toolbar -->
+              <Button Grid.Row="0" Command="{Binding ClearConsoleCommand}" Theme="{StaticResource ButtonOutline}" HorizontalAlignment="Right" Margin="0,0,0,8">
+                <StackPanel Orientation="Horizontal" Spacing="4">
+                  <ic:SymbolIcon Symbol="Delete" FontSize="12"/>
+                  <TextBlock Text="{Binding Local[router_ssh_btn_clear]}" FontSize="11"/>
+                </StackPanel>
+              </Button>
+
+              <!-- Console box -->
+              <Border Grid.Row="1" Background="#0C0D12" CornerRadius="8" BorderBrush="{DynamicResource SemiColorBorder}" BorderThickness="1">
+                <ScrollViewer x:Name="TerminalScrollViewer" VerticalScrollBarVisibility="Auto">
+                  <TextBox Name="ConsoleTextBox" Text="{Binding ConsoleOutput}" 
+                           IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap"
+                           Background="Transparent" BorderThickness="0"
+                           Foreground="#00FF87" FontFamily="avares://ui_avalonia/Assets/JetBrains_Mono/static#JetBrains Mono" FontSize="12"
+                           Padding="14"/>
+                </ScrollViewer>
+              </Border>
+            </Grid>
+
+            <!-- Command line Input Area -->
+            <Grid Grid.Row="1" ColumnDefinitions="*, 8, Auto" Margin="0,10,0,0">
+              <TextBox Grid.Column="0" Text="{Binding CommandLineInput}" 
+                       PlaceholderText="{Binding Local[router_ssh_terminal_placeholder]}" 
+                       Height="38" FontFamily="avares://ui_avalonia/Assets/JetBrains_Mono/static#JetBrains Mono" FontSize="12"
+                       IsEnabled="{Binding IsSshConnected}">
+                <TextBox.KeyBindings>
+                  <KeyBinding Gesture="Enter" Command="{Binding SendCommandLineCommand}"/>
+                </TextBox.KeyBindings>
+              </TextBox>
+              <Button Grid.Column="2" Command="{Binding SendCommandLineCommand}" 
+                      IsEnabled="{Binding IsSshConnected}" Theme="{StaticResource ButtonPrimary}" 
+                      Width="80" Height="38" FontWeight="Bold">
+                <TextBlock Text="{Binding Local[router_send]}" VerticalAlignment="Center"/>
+              </Button>
+            </Grid>
+
+          </Grid>
+        </TabItem>
+
+        <!-- Tab 2: Router Bandwidth Monitor -->
+        <TabItem Header="{Binding Local[router_ssh_monitor_tab]}" FontSize="13" FontWeight="SemiBold">
+          <Grid RowDefinitions="Auto, *" Margin="4,12">
+            
+            <!-- Warning when not connected -->
+            <Border Grid.RowSpan="2" Background="#A0000000" CornerRadius="8" ZIndex="10" IsVisible="{Binding !IsSshConnected}">
+              <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="16">
+                <ic:SymbolIcon Symbol="Warning" FontSize="48" Foreground="{DynamicResource SemiColorWarning}" HorizontalAlignment="Center"/>
+                <TextBlock Text="{Binding Local[router_ssh_monitor_need_connection]}" FontSize="15" FontWeight="Bold" Foreground="White" HorizontalAlignment="Center"/>
+                <Button Command="{Binding ConnectSshCommand}" Theme="{StaticResource ButtonPrimary}" HorizontalAlignment="Center">
+                  <TextBlock Text="{Binding Local[router_connect_now]}"/>
+                </Button>
+              </StackPanel>
+            </Border>
+
+            <!-- Bandwidth config panel -->
+            <Border Grid.Row="0" Classes="Card" Margin="0,0,0,12" Padding="14">
+              <Grid ColumnDefinitions="Auto, 12, Auto, 24, Auto">
+                
+                <!-- Interface select -->
+                <TextBlock Grid.Column="0" Text="{Binding Local[router_ssh_wan_iface]}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource SemiColorText2}" VerticalAlignment="Center"/>
+                <TextBox Grid.Column="2" Text="{Binding RouterInterfaceName}" PlaceholderText="{Binding Local[router_eg_iface]}" Height="34" Width="160" VerticalAlignment="Center" IsEnabled="{Binding !IsMonitoringRouter}"/>
+
+                <!-- Start/Stop monitoring -->
+                <Button Grid.Column="4" Command="{Binding ToggleMonitoringCommand}" Theme="{StaticResource ButtonPrimary}" Classes.Danger="{Binding IsMonitoringRouter}" Height="34" VerticalAlignment="Center">
+                  <StackPanel Orientation="Horizontal" Spacing="6">
+                    <ic:SymbolIcon Symbol="Pulse" FontSize="14" VerticalAlignment="Center"/>
+                    <TextBlock Text="{Binding Local[router_ssh_btn_start_monitor]}" IsVisible="{Binding !IsMonitoringRouter}" VerticalAlignment="Center"/>
+                    <TextBlock Text="{Binding Local[router_ssh_btn_stop_monitor]}" IsVisible="{Binding IsMonitoringRouter}" VerticalAlignment="Center"/>
+                  </StackPanel>
+                </Button>
+                
+              </Grid>
+            </Border>
+
+            <!-- Traffic Graph Layout (Mocking web.text exactly) -->
+            <Grid Grid.Row="1" Margin="0">
+              <!-- Glassmorphism Card -->
+              <Border Background="{DynamicResource ChartCardBg}" BorderBrush="{DynamicResource ChartCardBorder}" BorderThickness="1" CornerRadius="16" ClipToBounds="True">
+                <!-- Content Container -->
+                <Grid RowDefinitions="Auto, *" Margin="24">
+                  <!-- Header -->
+                  <Grid Grid.Row="0" Margin="0,0,0,24">
+                    <!-- Title & Subtitle -->
+                    <StackPanel Spacing="4" VerticalAlignment="Center">
+                      <StackPanel Orientation="Horizontal" Spacing="8">
+                        <ic:SymbolIcon Symbol="Pulse" FontSize="18" Foreground="{DynamicResource CyanAccent}" VerticalAlignment="Center"/>
+                        <TextBlock Text="{Binding Local[router_traffic_chart]}" FontSize="14" FontWeight="Bold" Foreground="{DynamicResource SemiColorText0}" VerticalAlignment="Center"/>
+                      </StackPanel>
+                      <StackPanel Orientation="Horizontal" Margin="0,2,0,0">
+                        <TextBlock Text="{Binding Local[router_network_interface]}" Foreground="{DynamicResource SemiColorText2}" FontSize="11"/>
+                        <TextBlock Text="{Binding RouterInterfaceName}" Foreground="{DynamicResource CyanAccent}" FontWeight="SemiBold" FontSize="11"/>
+                      </StackPanel>
+                    </StackPanel>
+                  </Grid>
+
+                  <!-- Chart Content Grid (Parallel Ticks & Chart) -->
+                  <Grid Grid.Row="1" ColumnDefinitions="60, *" Margin="0,6">
+                    <!-- Left: Y-Axis Labels -->
+                    <Canvas Grid.Column="0" Height="220" Width="60" Background="Transparent">
+                      <TextBlock Canvas.Left="0" Width="52" TextAlignment="Right" Canvas.Top="-6" Text="10 Gbps" FontSize="9" Foreground="{DynamicResource ChartText}" FontWeight="Medium"/>
+                      <TextBlock Canvas.Left="0" Width="52" TextAlignment="Right" Canvas.Top="16" Text="5 Gbps" FontSize="9" Foreground="{DynamicResource ChartText}" FontWeight="Medium"/>
+                      <TextBlock Canvas.Left="0" Width="52" TextAlignment="Right" Canvas.Top="38" Text="2.5 Gbps" FontSize="9" Foreground="{DynamicResource ChartText}" FontWeight="Medium"/>
+                      <TextBlock Canvas.Left="0" Width="52" TextAlignment="Right" Canvas.Top="67" Text="1 Gbps" FontSize="9" Foreground="{DynamicResource ChartText}" FontWeight="Medium"/>
+                      <TextBlock Canvas.Left="0" Width="52" TextAlignment="Right" Canvas.Top="89" Text="500 Mbps" FontSize="9" Foreground="{DynamicResource ChartText}" FontWeight="Medium"/>
+                      <TextBlock Canvas.Left="0" Width="52" TextAlignment="Right" Canvas.Top="106" Text="300 Mbps" FontSize="9" Foreground="{DynamicResource ChartText}" FontWeight="Medium"/>
+                      <TextBlock Canvas.Left="0" Width="52" TextAlignment="Right" Canvas.Top="141" Text="100 Mbps" FontSize="9" Foreground="{DynamicResource ChartText}" FontWeight="Medium"/>
+                    </Canvas>
+
+                    <!-- Right: Chart Canvas -->
+                    <Canvas Grid.Column="1" Height="220" MinWidth="440" Background="Transparent" ClipToBounds="True">
+                      <!-- Grid Lines (Logarithmic Scale ticks: 10, 100, 300, 500, 1000, 2500, 5000, 10000) -->
+                      <Line StartPoint="0,0" EndPoint="900,0" Stroke="{DynamicResource ChartGridLine}" StrokeThickness="1"/>
+                      <Line StartPoint="0,22" EndPoint="900,22" Stroke="{DynamicResource ChartGridLine}" StrokeThickness="1"/>
+                      <Line StartPoint="0,44" EndPoint="900,44" Stroke="{DynamicResource ChartGridLine}" StrokeThickness="1"/>
+                      <Line StartPoint="0,73" EndPoint="900,73" Stroke="{DynamicResource ChartGridLine}" StrokeThickness="1"/>
+                      <Line StartPoint="0,95" EndPoint="900,95" Stroke="{DynamicResource ChartGridLine}" StrokeThickness="1"/>
+                      <Line StartPoint="0,112" EndPoint="900,112" Stroke="{DynamicResource ChartGridLine}" StrokeThickness="1"/>
+                      <Line StartPoint="0,147" EndPoint="900,147" Stroke="{DynamicResource ChartGridLine}" StrokeThickness="1"/>
+                      <Line StartPoint="0,220" EndPoint="900,220" Stroke="{DynamicResource ChartGridLine}" StrokeThickness="1"/>
+
+                      <!-- Area Gradient Fills -->
+                      <Path Data="{Binding RouterDownloadAreaGeometry}" Fill="{StaticResource DownloadAreaBrush}" Stroke="Transparent"/>
+                      <Path Data="{Binding RouterUploadAreaGeometry}" Fill="{StaticResource UploadAreaBrush}" Stroke="Transparent"/>
+
+                      <!-- Chart Lines -->
+                      <Path Data="{Binding RouterDownloadGeometry}" Stroke="{DynamicResource CyanAccent}" StrokeThickness="2" StrokeJoin="Round"/>
+                      <Path Data="{Binding RouterUploadGeometry}" Stroke="{DynamicResource PinkAccent}" StrokeThickness="2" StrokeJoin="Round" Opacity="0.85"/>
+                    </Canvas>
+                  </Grid>
+                </Grid>
+              </Border>
+            </Grid>
+          </Grid>
+        </TabItem>
+      </TabControl>
+    </Grid>
+  </Grid>
+</UserControl>

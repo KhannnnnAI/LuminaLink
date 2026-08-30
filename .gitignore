@@ -67,5 +67,10 @@ cover/
 ui_avalonia/bin/
 ui_avalonia/obj/
 speedtest_servers_cache.json
+ui_avalonia/speedtest_history.json
+ui_avalonia/*.py
+ui_avalonia/*.ps1
 logs/
 *.bak
+
+

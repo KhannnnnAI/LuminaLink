@@ -1,121 +1,531 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:vm="using:ui_avalonia.ViewModels"
              xmlns:ic="using:FluentIcons.Avalonia"
-             mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="550"
              x:Class="ui_avalonia.Views.SchedulerView"
              x:DataType="vm:SchedulerViewModel">
+    
+    <UserControl.Styles>
+        <!-- Card Cyber Background -->
+        <Style Selector="Border.CardCyber">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderBrush" Value="#232833"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="12"/>
+            <Setter Property="Padding" Value="20"/>
+            <Setter Property="Transitions">
+                <Transitions>
+                    <BrushTransition Property="BorderBrush" Duration="0:0:0.2"/>
+                    <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.2"/>
+                </Transitions>
+            </Setter>
+        </Style>
+        <Style Selector="Border.CardCyber:hover">
+            <Setter Property="BorderBrush" Value="#3b4354"/>
+        </Style>
 
-  <Grid RowDefinitions="Auto, *" VerticalAlignment="Stretch" ClipToBounds="True">
-    <!-- Tiêu đề (cố định phía trên) -->
-    <Grid Grid.Row="0" ColumnDefinitions="*, Auto" Margin="24,24,24,12">
-      <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="10">
-        <ic:SymbolIcon Symbol="Clock" FontSize="24" Foreground="{DynamicResource SemiColorPrimary}" VerticalAlignment="Center"/>
-        <TextBlock Text="{Binding Local[menu_scheduler]}" Theme="{StaticResource TitleTextBlock}" FontWeight="Bold" FontSize="24" VerticalAlignment="Center"/>
-      </StackPanel>
-      <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
-        <TextBlock Text="Trạng thái chạy:" VerticalAlignment="Center"/>
-        <ToggleSwitch IsChecked="{Binding IsSchedulerRunning}" Command="{Binding ToggleSchedulerCommand}" OnContent="Đang chạy" OffContent="Đã dừng"/>
-      </StackPanel>
-    </Grid>
+        <!-- Cyber Inputs -->
+        <Style Selector="TextBox.CyberInput">
+            <Setter Property="Background" Value="#0d1117"/>
+            <Setter Property="BorderBrush" Value="#232833"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Foreground" Value="#ffffff"/>
+            <Setter Property="CornerRadius" Value="6"/>
+            <Setter Property="Padding" Value="10,8"/>
+            <Setter Property="FontSize" Value="13"/>
+        </Style>
 
-    <!-- Nội dung cuộn -->
-    <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
-      <StackPanel Spacing="20" Margin="24,0,24,24">
+        <!-- Glowing Buttons -->
+        <Style Selector="Button.BtnCyanGlow">
+            <Setter Property="Background" Value="#1a00d2ff"/>
+            <Setter Property="BorderBrush" Value="#00d2ff"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Foreground" Value="#00d2ff"/>
+            <Setter Property="CornerRadius" Value="8"/>
+            <Setter Property="Padding" Value="16,10"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="FontSize" Value="12"/>
+        </Style>
+        <Style Selector="Button.BtnCyanGlow:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="#3300d2ff"/>
+        </Style>
 
-      <!-- Hai cột cấu hình hẹn giờ -->
-      <Grid ColumnDefinitions="*, 20, *">
+        <Style Selector="Button.BtnAmberGlow">
+            <Setter Property="Background" Value="#1afbf124"/>
+            <Setter Property="BorderBrush" Value="#fbbf24"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Foreground" Value="#fbbf24"/>
+            <Setter Property="CornerRadius" Value="8"/>
+            <Setter Property="Padding" Value="16,10"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="FontSize" Value="12"/>
+        </Style>
+        <Style Selector="Button.BtnAmberGlow:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="#33fbf124"/>
+        </Style>
+
+        <Style Selector="Button.BtnRedGlow">
+            <Setter Property="Background" Value="#1aff4b4b"/>
+            <Setter Property="BorderBrush" Value="#ff4b4b"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Foreground" Value="#ff4b4b"/>
+            <Setter Property="CornerRadius" Value="8"/>
+            <Setter Property="Padding" Value="12,8"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="FontSize" Value="11"/>
+        </Style>
+        <Style Selector="Button.BtnRedGlow:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="#33ff4b4b"/>
+        </Style>
+
+        <Style Selector="Button.BtnGreenGlow">
+            <Setter Property="Background" Value="#1a00ff9d"/>
+            <Setter Property="BorderBrush" Value="#00ff9d"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Foreground" Value="#00ff9d"/>
+            <Setter Property="CornerRadius" Value="8"/>
+            <Setter Property="Padding" Value="12,8"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="FontSize" Value="11"/>
+        </Style>
+        <Style Selector="Button.BtnGreenGlow:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="#3300ff9d"/>
+        </Style>
+
+        <!-- Day Pill Buttons -->
+        <Style Selector="ToggleButton.DayPill">
+            <Setter Property="Background" Value="#0d1117"/>
+            <Setter Property="BorderBrush" Value="#232833"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Foreground" Value="#8b949e"/>
+            <Setter Property="CornerRadius" Value="6"/>
+            <Setter Property="Padding" Value="8,6"/>
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="HorizontalContentAlignment" Value="Center"/>
+        </Style>
+        <Style Selector="ToggleButton.DayPill:checked">
+            <Setter Property="Background" Value="#2600d2ff"/>
+            <Setter Property="BorderBrush" Value="#00d2ff"/>
+            <Setter Property="Foreground" Value="#00d2ff"/>
+        </Style>
+    </UserControl.Styles>
+
+    <Grid RowDefinitions="Auto, *, Auto">
         
-        <!-- Cột 1: Hẹn giờ áp dụng Profile hàng ngày -->
-        <Border Grid.Column="0" CornerRadius="8" Background="{DynamicResource SemiColorBackground2}" BorderBrush="{DynamicResource SemiColorBorder}" BorderThickness="1" Padding="20">
-          <StackPanel Spacing="12">
-            <TextBlock Text="Đặt lịch theo giờ hằng ngày" FontWeight="Bold" FontSize="16" Foreground="{DynamicResource SemiColorPrimary}"/>
-            
-            <StackPanel Spacing="5">
-              <TextBlock Text="Chọn Profile:" FontSize="11" Foreground="{DynamicResource SemiColorText1}"/>
-              <ComboBox ItemsSource="{Binding Profiles}" SelectedItem="{Binding SelectedProfile}" HorizontalAlignment="Stretch">
-                <ComboBox.ItemTemplate>
-                  <DataTemplate>
-                    <TextBlock Text="{Binding ProfileName}" />
-                  </DataTemplate>
-                </ComboBox.ItemTemplate>
-              </ComboBox>
-            </StackPanel>
+        <!-- HEADER TOP BAR -->
+        <Border Grid.Row="0" Background="Transparent" BorderBrush="#232833" BorderThickness="0,0,0,1" Padding="28,16">
+            <Grid ColumnDefinitions="*, Auto">
+                <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="16">
+                    <Border Width="42" Height="42" CornerRadius="12" Background="Transparent" BorderBrush="#232833" BorderThickness="1">
+                        <ic:SymbolIcon Symbol="Clock" Foreground="#00d2ff" FontSize="22"/>
+                    </Border>
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="Lên Lịch &amp; Kích Hoạt Tự Động" FontSize="18" FontWeight="Bold" Foreground="White" LetterSpacing="0.5"/>
+                        <TextBlock Text="Tự động hóa chuyển đổi Profile theo thời gian, xoay vòng &amp; sự kiện mạng" FontSize="12" Foreground="#8b949e" Margin="0,2,0,0"/>
+                    </StackPanel>
+                </StackPanel>
 
-            <StackPanel Spacing="5">
-              <TextBlock Text="Thời gian thực hiện (HH:MM):" FontSize="11" Foreground="{DynamicResource SemiColorText1}"/>
-              <TextBox Text="{Binding TimeOfDayStr}" PlaceholderText="Ví dụ: 08:00" />
-            </StackPanel>
-
-            <Button Command="{Binding ScheduleDailyCommand}" Classes="Primary" HorizontalAlignment="Stretch" Margin="0,5,0,0">
-              <StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Center">
-                <ic:SymbolIcon Symbol="Clock" FontSize="14" VerticalAlignment="Center"/>
-                <TextBlock Text="Lên lịch hằng ngày" VerticalAlignment="Center"/>
-              </StackPanel>
-            </Button>
-          </StackPanel>
+                <!-- MASTER ENGINE SWITCH -->
+                <Border Grid.Column="1" Background="Transparent" BorderBrush="#232833" BorderThickness="1" CornerRadius="12" Padding="16,8">
+                    <StackPanel Orientation="Horizontal" Spacing="16" VerticalAlignment="Center">
+                        <StackPanel VerticalAlignment="Center" HorizontalAlignment="Right">
+                            <TextBlock Text="TRẠNG THÁI ENGINE" FontSize="9" FontWeight="Bold" Foreground="#8b949e" LetterSpacing="1" HorizontalAlignment="Right"/>
+                            <StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Right" Margin="0,2,0,0">
+                                <Ellipse Width="8" Height="8" Fill="{Binding EngineStatusColor}"/>
+                                <TextBlock Text="{Binding EngineStatusText}" FontSize="12" FontWeight="Bold" Foreground="{Binding EngineStatusColor}"/>
+                            </StackPanel>
+                        </StackPanel>
+                        <Border Width="1" Height="24" Background="#232833"/>
+                        <ToggleSwitch IsChecked="{Binding IsEngineRunning, Mode=TwoWay}" OnContent="" OffContent=""/>
+                    </StackPanel>
+                </Border>
+            </Grid>
         </Border>
 
-        <!-- Cột 2: Thiết lập xoay vòng Profile -->
-        <Border Grid.Column="2" CornerRadius="8" Background="{DynamicResource SemiColorBackground2}" BorderBrush="{DynamicResource SemiColorBorder}" BorderThickness="1" Padding="20">
-          <StackPanel Spacing="12">
-            <TextBlock Text="Xoay vòng Profile" FontWeight="Bold" FontSize="16" Foreground="{DynamicResource SemiColorPrimary}"/>
-            
-            <TextBlock Text="Tính năng này tự động áp dụng các profile sẵn có theo vòng tròn lặp lại." FontSize="12" Foreground="{DynamicResource SemiColorText2}" TextWrapping="Wrap"/>
-            
-            <StackPanel Spacing="5" Margin="0,10,0,0">
-              <TextBlock Text="Xoay vòng mỗi (phút):" FontSize="11" Foreground="{DynamicResource SemiColorText1}"/>
-              <NumericUpDown Value="{Binding RotationMinutes}" Minimum="1" Maximum="1440" FormatString="0" />
-            </StackPanel>
+        <!-- MAIN TAB CONTROL -->
+        <TabControl Grid.Row="1" Background="Transparent" Margin="20,10,20,0">
+            <!-- TAB 1: LỊCH & TRIGGERS -->
+            <TabItem Header="LỊCH &amp; TRIGGERS">
+                <ScrollViewer>
+                    <StackPanel Spacing="28" Margin="8,8,8,40">
+                        
+                        <!-- SECTION 1: TIME-BASED AUTOMATION -->
+                        <StackPanel Spacing="14">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <Border Width="4" Height="16" Background="#00d2ff" CornerRadius="2"/>
+                                <TextBlock Text="1. TỰ ĐỘNG HÓA THEO THỜI GIAN (CRON &amp; ROTATION)" FontSize="12" FontWeight="Bold" Foreground="#e2e8f0" LetterSpacing="1"/>
+                            </StackPanel>
 
-            <Button Command="{Binding ScheduleRotationCommand}" Classes="Primary" HorizontalAlignment="Stretch" Margin="0,12,0,0">
-              <StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Center">
-                <ic:SymbolIcon Symbol="ArrowClockwise" FontSize="14" VerticalAlignment="Center"/>
-                <TextBlock Text="Thiết lập xoay vòng" VerticalAlignment="Center"/>
-              </StackPanel>
-            </Button>
-          </StackPanel>
+                            <Grid ColumnDefinitions="*, *">
+                                
+                                <!-- CARD 1: DAILY SCHEDULE -->
+                                <Border Grid.Column="0" Classes="CardCyber" Margin="0,0,12,0">
+                                    <Grid RowDefinitions="Auto, *, Auto">
+                                        <!-- Top Info -->
+                                        <Grid Grid.Row="0" ColumnDefinitions="Auto, *, Auto" Margin="0,0,0,16">
+                                            <Border Grid.Column="0" Width="36" Height="36" CornerRadius="8" Background="#1a00d2ff" BorderBrush="#3300d2ff" BorderThickness="1" Margin="0,0,12,0">
+                                                <ic:SymbolIcon Symbol="Clock" Foreground="#00d2ff" FontSize="18"/>
+                                            </Border>
+                                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                                <TextBlock Text="Đặt Lịch Theo Giờ Hàng Ngày" FontSize="14" FontWeight="Bold" Foreground="White"/>
+                                                <TextBlock Text="Kích hoạt Profile cố định vào các mốc thời gian" FontSize="11" Foreground="#8b949e"/>
+                                            </StackPanel>
+                                            <ToggleSwitch Grid.Column="2" IsChecked="True" IsEnabled="False"/>
+                                        </Grid>
+
+                                        <!-- Form Inputs -->
+                                        <StackPanel Grid.Row="1" Spacing="14">
+                                            <StackPanel Spacing="6">
+                                                <TextBlock Text="CHỌN PROFILE MỤC TIÊU" FontSize="10" FontWeight="Bold" Foreground="#8b949e" LetterSpacing="1"/>
+                                                <ComboBox SelectedItem="{Binding SelectedProfile}" ItemsSource="{Binding Profiles}" HorizontalAlignment="Stretch" Background="#0d1117" BorderBrush="#232833">
+                                                    <ComboBox.ItemTemplate>
+                                                        <DataTemplate>
+                                                            <TextBlock Text="{Binding ProfileName}"/>
+                                                        </DataTemplate>
+                                                    </ComboBox.ItemTemplate>
+                                                </ComboBox>
+                                            </StackPanel>
+
+                                            <Grid ColumnDefinitions="*, *">
+                                                <StackPanel Grid.Column="0" Spacing="6" Margin="0,0,8,0">
+                                                    <TextBlock Text="GIỜ THỰC HIỆN (HH:MM)" FontSize="10" FontWeight="Bold" Foreground="#8b949e" LetterSpacing="1"/>
+                                                    <TextBox Classes="CyberInput" Text="{Binding TimeOfDayStr}" HorizontalContentAlignment="Center" Foreground="#00d2ff" FontWeight="Bold"/>
+                                                </StackPanel>
+                                                <StackPanel Grid.Column="1" Spacing="6" Margin="8,0,0,0">
+                                                    <TextBlock Text="TÊN CÔNG VIỆC" FontSize="10" FontWeight="Bold" Foreground="#8b949e" LetterSpacing="1"/>
+                                                    <TextBox Classes="CyberInput" Text="{Binding JobName, Mode=TwoWay}" PlaceholderText="Tự động..."/>
+                                                </StackPanel>
+                                            </Grid>
+
+                                            <!-- Days of week selection -->
+                                            <StackPanel Spacing="6">
+                                                <TextBlock Text="CÁC NGÀY ÁP DỤNG TRONG TUẦN" FontSize="10" FontWeight="Bold" Foreground="#8b949e" LetterSpacing="1"/>
+                                                <ItemsControl ItemsSource="{Binding DayToggles}">
+                                                    <ItemsControl.ItemsPanel>
+                                                        <ItemsPanelTemplate>
+                                                            <UniformGrid Columns="7"/>
+                                                        </ItemsPanelTemplate>
+                                                    </ItemsControl.ItemsPanel>
+                                                    <ItemsControl.ItemTemplate>
+                                                        <DataTemplate>
+                                                            <ToggleButton Classes="DayPill" Content="{Binding LabelVi}" IsChecked="{Binding IsChecked, Mode=TwoWay}"/>
+                                                        </DataTemplate>
+                                                    </ItemsControl.ItemTemplate>
+                                                </ItemsControl>
+                                            </StackPanel>
+                                        </StackPanel>
+
+                                        <!-- Action Button -->
+                                        <Button Grid.Row="2" Classes="BtnCyanGlow" Content="LƯU LỊCH HẸN GIỜ" Command="{Binding SaveDailyScheduleCommand}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Margin="0,16,0,0"/>
+                                    </Grid>
+                                </Border>
+
+                                <!-- CARD 2: PROFILE ROTATION -->
+                                <Border Grid.Column="1" Classes="CardCyber" Margin="12,0,0,0">
+                                    <Grid RowDefinitions="Auto, *, Auto">
+                                        <Grid Grid.Row="0" ColumnDefinitions="Auto, *, Auto" Margin="0,0,0,16">
+                                            <Border Grid.Column="0" Width="36" Height="36" CornerRadius="8" Background="#1afbf124" BorderBrush="#33fbf124" BorderThickness="1" Margin="0,0,12,0">
+                                                <ic:SymbolIcon Symbol="ArrowClockwise" Foreground="#fbbf24" FontSize="18"/>
+                                            </Border>
+                                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                                <TextBlock Text="Xoay Vòng Profile Tự Động" FontSize="14" FontWeight="Bold" Foreground="White"/>
+                                                <TextBlock Text="Tự động thay đổi danh sách Profile theo chu kỳ" FontSize="11" Foreground="#8b949e"/>
+                                            </StackPanel>
+                                            <ToggleSwitch Grid.Column="2" IsChecked="False" IsEnabled="False"/>
+                                        </Grid>
+
+                                        <StackPanel Grid.Row="1" Spacing="14">
+                                            <StackPanel Spacing="6">
+                                                <TextBlock Text="CHU KỲ XOAY VÒNG (PHÚT)" FontSize="10" FontWeight="Bold" Foreground="#8b949e" LetterSpacing="1"/>
+                                                <TextBox Classes="CyberInput" Text="{Binding RotationIntervalMinutes, Mode=TwoWay}" Foreground="#fbbf24" FontWeight="Bold"/>
+                                            </StackPanel>
+
+                                            <StackPanel Spacing="6">
+                                                <TextBlock Text="TÊN CÔNG VIỆC" FontSize="10" FontWeight="Bold" Foreground="#8b949e" LetterSpacing="1"/>
+                                                <TextBox Classes="CyberInput" Text="{Binding JobName, Mode=TwoWay}" PlaceholderText="Tự động..."/>
+                                            </StackPanel>
+                                        </StackPanel>
+
+                                        <Button Grid.Row="2" Classes="BtnAmberGlow" Content="THIẾT LẬP XOAY VÒNG" Command="{Binding SaveRotationCommand}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Margin="0,16,0,0" VerticalAlignment="Bottom"/>
+                                    </Grid>
+                                </Border>
+
+                            </Grid>
+                        </StackPanel>
+
+                        <!-- SECTION 2: SMART EVENT TRIGGERS -->
+                        <StackPanel Spacing="14">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <Border Width="4" Height="16" Background="#00ff9d" CornerRadius="2"/>
+                                <TextBlock Text="2. KÍCH HOẠT THÔNG MINH THEO SỰ KIỆN MẠNG (SMART EVENT TRIGGERS)" FontSize="12" FontWeight="Bold" Foreground="#e2e8f0" LetterSpacing="1"/>
+                            </StackPanel>
+
+                            <Grid ColumnDefinitions="*, *, *">
+                                
+                                <!-- TRIGGER 1: FAILOVER -->
+                                <Border Grid.Column="0" Classes="CardCyber" Margin="0,0,8,0">
+                                    <Grid RowDefinitions="Auto, *, Auto">
+                                        <Grid Grid.Row="0" ColumnDefinitions="Auto, *, Auto" Margin="0,0,0,12">
+                                            <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="8">
+                                                <Border Width="32" Height="32" CornerRadius="6" Background="#1aff4b4b" BorderBrush="#33ff4b4b" BorderThickness="1">
+                                                    <ic:SymbolIcon Symbol="Warning" Foreground="#ff4b4b" FontSize="16"/>
+                                                </Border>
+                                                <TextBlock Text="Khi Mất Kết Nối" FontSize="13" FontWeight="Bold" Foreground="White" VerticalAlignment="Center"/>
+                                            </StackPanel>
+                                            <ToggleSwitch Grid.Column="2" IsChecked="{Binding DisconnectEnabled, Mode=TwoWay}"/>
+                                        </Grid>
+
+                                        <StackPanel Grid.Row="1" Spacing="12">
+                                            <TextBlock Text="Kích hoạt Profile dự phòng khẩn cấp khi đứt Internet." FontSize="11" Foreground="#8b949e" TextWrapping="Wrap"/>
+                                            <StackPanel Spacing="6">
+                                                <TextBlock Text="PROFILE DỰ PHÒNG" FontSize="10" FontWeight="Bold" Foreground="#8b949e" LetterSpacing="1"/>
+                                                <ComboBox SelectedItem="{Binding SelectedFailoverProfile}" ItemsSource="{Binding Profiles}" HorizontalAlignment="Stretch" Background="#0d1117">
+                                                    <ComboBox.ItemTemplate>
+                                                        <DataTemplate>
+                                                            <TextBlock Text="{Binding ProfileName}"/>
+                                                        </DataTemplate>
+                                                    </ComboBox.ItemTemplate>
+                                                </ComboBox>
+                                            </StackPanel>
+
+                                            <StackPanel Spacing="6">
+                                                <TextBlock Text="SỐ LẦN THỬ LẠI" FontSize="10" FontWeight="Bold" Foreground="#8b949e" LetterSpacing="1"/>
+                                                <TextBox Classes="CyberInput" Text="{Binding FailoverRetryCount, Mode=TwoWay}"/>
+                                            </StackPanel>
+                                        </StackPanel>
+
+                                        <Button Grid.Row="2" Classes="BtnRedGlow" Content="LƯU TRIGGER FAILOVER" Command="{Binding SaveFailoverCommand}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Margin="0,16,0,0"/>
+                                    </Grid>
+                                </Border>
+
+                                <!-- TRIGGER 2: GATEWAY MAC CHANGE -->
+                                <Border Grid.Column="1" Classes="CardCyber" Margin="4,0,4,0">
+                                    <Grid RowDefinitions="Auto, *, Auto">
+                                        <Grid Grid.Row="0" ColumnDefinitions="Auto, *, Auto" Margin="0,0,0,12">
+                                            <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="8">
+                                                <Border Width="32" Height="32" CornerRadius="6" Background="#1afbf124" BorderBrush="#33fbf124" BorderThickness="1">
+                                                    <ic:SymbolIcon Symbol="Router" Foreground="#fbbf24" FontSize="16"/>
+                                                </Border>
+                                                <TextBlock Text="Khi IP/Gateway Đổi" FontSize="13" FontWeight="Bold" Foreground="White" VerticalAlignment="Center"/>
+                                            </StackPanel>
+                                            <ToggleSwitch Grid.Column="2" IsChecked="{Binding NetworkChangeEnabled, Mode=TwoWay}"/>
+                                        </Grid>
+
+                                        <StackPanel Grid.Row="1" Spacing="12">
+                                            <TextBlock Text="Đổi Profile khi phát hiện Router MAC địa chỉ mới." FontSize="11" Foreground="#8b949e" TextWrapping="Wrap"/>
+                                            <StackPanel Spacing="6">
+                                                <TextBlock Text="PROFILE ÁP DỤNG" FontSize="10" FontWeight="Bold" Foreground="#8b949e" LetterSpacing="1"/>
+                                                <ComboBox SelectedItem="{Binding SelectedNetworkChangeProfile}" ItemsSource="{Binding Profiles}" HorizontalAlignment="Stretch" Background="#0d1117">
+                                                    <ComboBox.ItemTemplate>
+                                                        <DataTemplate>
+                                                            <TextBlock Text="{Binding ProfileName}"/>
+                                                        </DataTemplate>
+                                                    </ComboBox.ItemTemplate>
+                                                </ComboBox>
+                                            </StackPanel>
+
+                                            <StackPanel Spacing="6">
+                                                <Grid ColumnDefinitions="*, Auto">
+                                                    <TextBlock Grid.Column="0" Text="MAC GATEWAY ĐÍCH" FontSize="10" FontWeight="Bold" Foreground="#8b949e" LetterSpacing="1"/>
+                                                    <Button Grid.Column="1" Content="Phát hiện MAC" Command="{Binding DetectMacCommand}" Background="Transparent" Foreground="#00d2ff" Padding="0" FontSize="10"/>
+                                                </Grid>
+                                                <TextBox Classes="CyberInput" Text="{Binding TargetGatewayMac, Mode=TwoWay}"/>
+                                            </StackPanel>
+                                        </StackPanel>
+
+                                        <Button Grid.Row="2" Classes="BtnAmberGlow" Content="LƯU TRIGGER GATEWAY" Command="{Binding SaveGatewayTriggerCommand}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Margin="0,16,0,0"/>
+                                    </Grid>
+                                </Border>
+
+                                <!-- TRIGGER 3: WIFI SSID -->
+                                <Border Grid.Column="2" Classes="CardCyber" Margin="8,0,0,0">
+                                    <Grid RowDefinitions="Auto, *, Auto">
+                                        <Grid Grid.Row="0" ColumnDefinitions="Auto, *, Auto" Margin="0,0,0,12">
+                                            <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="8">
+                                                <Border Width="32" Height="32" CornerRadius="6" Background="#1a00ff9d" BorderBrush="#3300ff9d" BorderThickness="1">
+                                                    <ic:SymbolIcon Symbol="WiFi" Foreground="#00ff9d" FontSize="16"/>
+                                                </Border>
+                                                <TextBlock Text="Khi Kết Nối Wi-Fi" FontSize="13" FontWeight="Bold" Foreground="White" VerticalAlignment="Center"/>
+                                            </StackPanel>
+                                            <ToggleSwitch Grid.Column="2" IsChecked="{Binding WifiChangeEnabled, Mode=TwoWay}"/>
+                                        </Grid>
+
+                                        <StackPanel Grid.Row="1" Spacing="12">
+                                            <TextBlock Text="Tự áp dụng cấu hình riêng khi bắt được Wi-Fi SSID." FontSize="11" Foreground="#8b949e" TextWrapping="Wrap"/>
+                                            <StackPanel Spacing="6">
+                                                <TextBlock Text="PROFILE ÁP DỤNG" FontSize="10" FontWeight="Bold" Foreground="#8b949e" LetterSpacing="1"/>
+                                                <ComboBox SelectedItem="{Binding SelectedWifiChangeProfile}" ItemsSource="{Binding Profiles}" HorizontalAlignment="Stretch" Background="#0d1117">
+                                                    <ComboBox.ItemTemplate>
+                                                        <DataTemplate>
+                                                            <TextBlock Text="{Binding ProfileName}"/>
+                                                        </DataTemplate>
+                                                    </ComboBox.ItemTemplate>
+                                                </ComboBox>
+                                            </StackPanel>
+
+                                            <StackPanel Spacing="6">
+                                                <Grid ColumnDefinitions="*, Auto">
+                                                    <TextBlock Grid.Column="0" Text="TÊN WI-FI (SSID)" FontSize="10" FontWeight="Bold" Foreground="#8b949e" LetterSpacing="1"/>
+                                                    <Button Grid.Column="1" Content="Lấy Wi-Fi hiện tại" Command="{Binding GetCurrentWifiCommand}" Background="Transparent" Foreground="#00ff9d" Padding="0" FontSize="10"/>
+                                                </Grid>
+                                                <TextBox Classes="CyberInput" Text="{Binding TargetSsid, Mode=TwoWay}" Foreground="#00ff9d" FontWeight="Bold"/>
+                                            </StackPanel>
+                                        </StackPanel>
+
+                                        <Button Grid.Row="2" Classes="BtnGreenGlow" Content="LƯU TRIGGER WI-FI" Command="{Binding SaveWifiTriggerCommand}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Margin="0,16,0,0"/>
+                                    </Grid>
+                                </Border>
+
+                            </Grid>
+                        </StackPanel>
+
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <!-- TAB 2: QUẢN LÝ JOBS -->
+            <TabItem Header="QUẢN LÝ JOBS">
+                <StackPanel Spacing="15" Margin="8,15,8,0">
+                    <Grid ColumnDefinitions="*, Auto">
+                        <TextBlock Grid.Column="0" Text="Danh sách các tác vụ" FontWeight="Bold" FontSize="16" Foreground="#00d2ff"/>
+                        <Button Grid.Column="1" Command="{Binding ClearJobsCommand}" Classes="BtnRedGlow">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <ic:SymbolIcon Symbol="Delete" FontSize="14" VerticalAlignment="Center"/>
+                                <TextBlock Text="Xóa tất cả" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+                    </Grid>
+
+                    <Border Classes="CardCyber" Padding="0">
+                        <DataGrid ItemsSource="{Binding Jobs}" AutoGenerateColumns="False" IsReadOnly="True" Height="300" 
+                                  Background="Transparent" RowBackground="Transparent" GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="#232833">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="Tên công việc" Binding="{Binding Name}" Width="1.5*" />
+                                <DataGridTextColumn Header="Trigger" Binding="{Binding TriggerTypeText}" Width="1.5*" />
+                                <DataGridTextColumn Header="Thời gian/ĐK" Binding="{Binding ScheduleText}" Width="1.5*" />
+                                <DataGridTextColumn Header="Hành động" Binding="{Binding ActionText}" Width="1.5*" />
+                                <DataGridTemplateColumn Header="Trạng thái" Width="1.5*">
+                                    <DataTemplate>
+                                        <StackPanel Orientation="Horizontal" Spacing="6" Margin="10,0">
+                                            <Border Background="{Binding StatusColor}" Width="8" Height="8" CornerRadius="4" VerticalAlignment="Center"/>
+                                            <TextBlock Text="{Binding StatusText}" VerticalAlignment="Center" FontSize="12" Foreground="{Binding StatusColor}"/>
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn>
+                                <DataGridTextColumn Header="Kế tiếp" Binding="{Binding NextRunText}" Width="1.2*" />
+                                
+                                <DataGridTemplateColumn Header="Bật/Tắt" Width="80">
+                                    <DataTemplate>
+                                        <ToggleSwitch IsChecked="{Binding IsEnabled}" Command="{Binding $parent[UserControl].((vm:SchedulerViewModel)DataContext).ToggleJobCommand}" CommandParameter="{Binding}" HorizontalAlignment="Center"/>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn>
+
+                                <DataGridTemplateColumn Header="Xóa" Width="60">
+                                    <DataTemplate>
+                                        <Button Classes="BtnRedGlow" Padding="6" Command="{Binding $parent[UserControl].((vm:SchedulerViewModel)DataContext).DeleteJobCommand}" CommandParameter="{Binding}" HorizontalAlignment="Center">
+                                            <ic:SymbolIcon Symbol="Delete" FontSize="14"/>
+                                        </Button>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </Border>
+                </StackPanel>
+            </TabItem>
+
+            <!-- TAB 3: THEO DÕI THỜI GIAN THỰC -->
+            <TabItem Header="THEO DÕI THỜI GIAN THỰC">
+                <StackPanel Spacing="20" Margin="8,15,8,0">
+                    <Grid ColumnDefinitions="Auto, 30, *">
+                        
+                        <!-- Lần chạy tiếp theo -->
+                        <Border Grid.Column="0" Classes="CardCyber" Padding="24">
+                            <StackPanel Spacing="16" MinWidth="250">
+                                <TextBlock Text="LẦN CHẠY TIẾP THEO" FontWeight="Bold" FontSize="14" Foreground="#8b949e"/>
+                                <StackPanel Orientation="Horizontal" Spacing="12">
+                                    <ic:SymbolIcon Symbol="Clock" FontSize="36" Foreground="#00d2ff"/>
+                                    <TextBlock Text="{Binding NextRunTime}" FontSize="32" FontWeight="Bold" Foreground="White"/>
+                                </StackPanel>
+                                <TextBlock Text="{Binding NextRunJobName}" FontSize="14" Foreground="#00ff9d" TextWrapping="Wrap"/>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Mini timeline (Lịch sử) -->
+                        <Border Grid.Column="2" Classes="CardCyber" Padding="20">
+                            <StackPanel Spacing="12">
+                                <TextBlock Text="Lịch sử thực thi (Gần đây nhất)" FontWeight="Bold" FontSize="14" Foreground="#8b949e"/>
+                                <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+                                    <ItemsControl ItemsSource="{Binding RunHistoryItems}">
+                                        <ItemsControl.ItemsPanel>
+                                            <ItemsPanelTemplate>
+                                                <StackPanel Orientation="Horizontal" Spacing="10"/>
+                                            </ItemsPanelTemplate>
+                                        </ItemsControl.ItemsPanel>
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Border Background="#0d1117" BorderBrush="{Binding StatusColor}" BorderThickness="1,1,1,3" CornerRadius="6" Width="90" Height="90" Padding="8">
+                                                    <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="4">
+                                                        <TextBlock Text="{Binding StatusIcon}" FontSize="20" HorizontalAlignment="Center" Foreground="{Binding StatusColor}"/>
+                                                        <TextBlock Text="{Binding TimeStr}" FontSize="12" FontWeight="Bold" Foreground="White" HorizontalAlignment="Center"/>
+                                                        <TextBlock Text="{Binding ProfileName}" FontSize="10" Foreground="#8b949e" TextTrimming="CharacterEllipsis" HorizontalAlignment="Center" MaxWidth="70"/>
+                                                    </StackPanel>
+                                                </Border>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </ScrollViewer>
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+
+                    <!-- Live Logs -->
+                    <Border Classes="CardCyber" Padding="20" Height="250">
+                        <StackPanel Spacing="12">
+                            <TextBlock Text="Nhật ký hệ thống (Live Logs)" FontWeight="Bold" FontSize="14" Foreground="#8b949e"/>
+                            <ScrollViewer>
+                                <ItemsControl ItemsSource="{Binding LiveLogEntries}" Margin="0,0,0,20">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Grid ColumnDefinitions="80, Auto, *" Margin="0,4">
+                                                <TextBlock Grid.Column="0" Text="{Binding TimeStr}" FontSize="12" Foreground="#8b949e" VerticalAlignment="Center"/>
+                                                <TextBlock Grid.Column="1" Text="{Binding Icon}" FontSize="12" Margin="0,0,8,0" VerticalAlignment="Center" Foreground="{Binding Color}"/>
+                                                <TextBlock Grid.Column="2" Text="{Binding Message}" FontSize="12" Foreground="{Binding Color}" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                                            </Grid>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </ScrollViewer>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </TabItem>
+        </TabControl>
+
+        <!-- ENGINE TELEMETRY FOOTER BAR -->
+        <Border Grid.Row="2" Background="Transparent" BorderBrush="#232833" BorderThickness="0,1,0,0" Padding="28,10">
+            <Grid ColumnDefinitions="Auto, *, Auto">
+                <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="16" VerticalAlignment="Center">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <Ellipse Width="8" Height="8" Fill="{Binding EngineStatusColor}"/>
+                        <TextBlock Text="{Binding EngineStatusText}" FontSize="11" FontWeight="Bold" Foreground="#e2e8f0"/>
+                    </StackPanel>
+                    <Border Width="1" Height="14" Background="#232833"/>
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <TextBlock Text="Lần chạy tiếp theo:" Foreground="#8b949e" FontSize="11"/>
+                        <TextBlock Text="{Binding NextRunTime}" Foreground="#00d2ff" FontWeight="Bold" FontSize="11"/>
+                    </StackPanel>
+                </StackPanel>
+
+                <!-- Action Log Ticker -->
+                <Border Grid.Column="2" Background="#0d1117" BorderBrush="#232833" BorderThickness="1" CornerRadius="6" Padding="12,6">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <TextBlock Text="[LOG]" Foreground="#00ff9d" FontWeight="Bold" FontSize="11"/>
+                        <TextBlock Text="{Binding LiveLogMessage}" Foreground="#e2e8f0" FontSize="11"/>
+                    </StackPanel>
+                </Border>
+            </Grid>
         </Border>
-      </Grid>
 
-      <!-- Danh sách Job đang được lên lịch -->
-      <Border CornerRadius="8" Background="{DynamicResource SemiColorBackground2}" BorderBrush="{DynamicResource SemiColorBorder}" BorderThickness="1" Padding="20">
-        <StackPanel Spacing="15">
-          <Grid ColumnDefinitions="*, Auto">
-            <TextBlock Grid.Column="0" Text="Danh sách tác vụ hẹn giờ" FontWeight="Bold" FontSize="16" Foreground="{DynamicResource SemiColorPrimary}"/>
-            <Button Grid.Column="1" Command="{Binding ClearJobsCommand}" Classes="Danger">
-              <StackPanel Orientation="Horizontal" Spacing="6">
-                <ic:SymbolIcon Symbol="Delete" FontSize="14" VerticalAlignment="Center"/>
-                <TextBlock Text="Hủy hết" VerticalAlignment="Center"/>
-              </StackPanel>
-            </Button>
-          </Grid>
-
-          <DataGrid ItemsSource="{Binding Jobs}" AutoGenerateColumns="False" IsReadOnly="True" Height="150" GridLinesVisibility="All">
-            <DataGrid.Columns>
-              <DataGridTextColumn Header="Nhãn (Profile)" Binding="{Binding Label}" Width="2*" />
-              <DataGridTextColumn Header="Kiểu lặp" Binding="{Binding Type}" Width="1.5*" />
-              <DataGridTextColumn Header="Hẹn giờ (HH:MM)" Binding="{Binding TimeStr}" Width="1.5*" />
-              <DataGridTextColumn Header="Khoảng cách (phút)" Binding="{Binding IntervalMinutes}" Width="1.5*" />
-            </DataGrid.Columns>
-          </DataGrid>
-        </StackPanel>
-      </Border>
-
-      <!-- Thông báo trạng thái -->
-      <Border CornerRadius="6" IsVisible="{Binding StatusMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" 
-              Background="{Binding StatusBackground}" 
-              BorderBrush="{Binding StatusBorder}" 
-              BorderThickness="1" Padding="10">
-        <Grid ColumnDefinitions="Auto, *">
-          <TextBlock Grid.Column="0" Text="{Binding StatusIcon}" Foreground="{Binding StatusIconColor}" Margin="0,0,8,0" VerticalAlignment="Center"/>
-          <TextBlock Grid.Column="1" Text="{Binding StatusMessage}" VerticalAlignment="Center"/>
-        </Grid>
-      </Border>
-
-      </StackPanel>
-    </ScrollViewer>
-  </Grid>
+    </Grid>
 </UserControl>
