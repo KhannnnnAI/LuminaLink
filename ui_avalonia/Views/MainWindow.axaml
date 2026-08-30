@@ -263,7 +263,7 @@
                                 ClipToBounds="True" />
                 
                 <!-- ================= FOOTER GLOBAL ================= -->
-                <Border Grid.Row="1" Background="Transparent" BorderBrush="{DynamicResource SidebarBorderBrush}" BorderThickness="0,1,0,0" Padding="20,10">
+                <Border Grid.Row="1" IsVisible="{Binding IsGlobalFooterVisible}" Background="Transparent" BorderBrush="{DynamicResource SidebarBorderBrush}" BorderThickness="0,1,0,0" Padding="20,10">
                     <Grid ColumnDefinitions="Auto, Auto, *">
                         <Ellipse Grid.Column="0" Width="10" Height="10" Fill="{Binding GlobalStatusColor}" VerticalAlignment="Center" Margin="0,0,10,0"/>
                         <TextBlock Grid.Column="1" Text="{Binding GlobalStatusText}" FontSize="12" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center"/>

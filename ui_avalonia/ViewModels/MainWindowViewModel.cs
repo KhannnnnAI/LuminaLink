@@ -42,6 +42,7 @@ namespace ui_avalonia.ViewModels
         public bool IsRouterManagerActive => CurrentPage == RouterManager;
         public bool IsRouterSshActive => CurrentPage == RouterSsh;
         public bool IsWifiManagerActive => CurrentPage == WifiManager;
+        public bool IsGlobalFooterVisible => CurrentPage != RouterSsh && CurrentPage != Scheduler;
 
         partial void OnCurrentPageChanged(ViewModelBase value)
         {
@@ -56,6 +57,7 @@ namespace ui_avalonia.ViewModels
             OnPropertyChanged(nameof(IsRouterManagerActive));
             OnPropertyChanged(nameof(IsRouterSshActive));
             OnPropertyChanged(nameof(IsWifiManagerActive));
+            OnPropertyChanged(nameof(IsGlobalFooterVisible));
         }
 
         // Cached brushes
